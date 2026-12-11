@@ -14,6 +14,7 @@ import { useSiteSettings } from '@/lib/siteStore';
 import { useBlobUrl } from '@/lib/blobStore';
 import { useFonts } from '@/lib/fontStore';
 import { INTRO_RINGS, INTRO_CONS, INTRO_SPARKS, INTRO_PLANETS, introSparkle } from '@/lib/introSky';
+import { SmallStage } from '@/components/main/MobileStageSmall';
 import { PopBtnCard, PopStar, playPianoNote, useRecentRows, useDiaryRows } from '@/components/main/widgets';
 
 interface Item { children?: { label: string; href: string }[]; key: string; num: string; suffix: string; label: string; sub: string; color: string; conf: WidgetConf | null; href?: string; fontId?: string }
@@ -110,6 +111,10 @@ export function MobileStage({ mode = 'small' }: { mode?: 'small' | 'mid' }) {
     ['--is-op' as string]: (site.introImageOp ?? 100) / 100,
   } as React.CSSProperties;
   const nav = (href: string) => { if (/^https?:\/\//.test(href)) window.open(href, '_blank'); else router.push(href); };
+  // 작은 화면은 새 디자인(별밭 · 둥근 호 메뉴 · 파편 전환)
+  if (mode === 'small') {
+    return <SmallStage items={items} recent={recent} diary={diary} vars={vars} img={img} title={site.title || ''} subtitle={site.subtitle || ''} nav={nav} starRef={starRef} />;
+  }
   return (
     <section className={`ms-stage ${mode}`} aria-label="메뉴" style={vars}>
       <div className="ms-left">

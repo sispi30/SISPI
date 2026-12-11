@@ -3956,3 +3956,57 @@ body.ms-on .bgm2:has(.panel){top:auto;bottom:max(20px,min(calc(100dvh - var(--ms
 /* 선택된(포인트 색) 행도 호버 효과 — 다른 행과 같이 하얀 알약으로 바뀐다 */
 .ms-list li.on>button:hover{background:rgba(255,255,255,.82);color:var(--is-fg)}
 .ms-list li.on>button:hover em{color:var(--is-ac)}
+
+/* ===== 소형 뷰 v2 — 별밭 · 별자리 시계판 · 둥근 호 메뉴 · 파편 전환 (인트로 설정색 유지) ===== */
+.sm-stage{--is-ac:var(--accent,#e0194f);--is-fg:#dfe3f2;--px:0;--py:0;position:relative;height:100dvh;display:flex;flex-direction:column;padding:0 14px 10px;overflow:hidden;isolation:isolate;color:var(--is-fg);background:var(--is-bgc,#050716);touch-action:none}
+.sm-stage::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 70% 55% at 50% 38%,color-mix(in srgb,var(--is-ac) 24%,transparent),transparent 72%)}
+.sm-stage::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(color-mix(in srgb,var(--is-fg) 35%,transparent) 1px,transparent 1.4px);background-size:22px 22px;opacity:.35;transform:translate(calc(var(--px)*-6px),calc(var(--py)*-6px))}
+.sm-stars{position:absolute;inset:0;z-index:-1;pointer-events:none;transform:translate(calc(var(--px)*10px),calc(var(--py)*10px));will-change:transform}
+.sm-x{position:absolute;transform:translate(-50%,-50%);fill:var(--is-fg);opacity:.2;animation:smTw 3.4s ease-in-out infinite}
+@keyframes smTw{0%,100%{opacity:.12}50%{opacity:.95}}
+.sm-zod{flex:none;display:flex;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 14px) 2px 0;font-size:15px;line-height:1;opacity:.75;letter-spacing:0}
+.sm-zod span{opacity:.5;animation:smTw 5s ease-in-out infinite}
+.sm-zod span:nth-child(3n){animation-delay:1.2s}.sm-zod span:nth-child(3n+1){animation-delay:2.4s}
+.sm-scene{position:relative;flex:1 1 auto;min-height:0;margin-top:6px}
+.sm-dial{position:absolute;left:50%;top:50%;width:min(80vw,330px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;padding:0;border-radius:50%;cursor:var(--cur-pointer,pointer);transition:top 1s cubic-bezier(.2,.8,.2,1),left 1s cubic-bezier(.2,.8,.2,1),width 1s cubic-bezier(.2,.8,.2,1);animation:isStar 1.4s cubic-bezier(.2,.8,.2,1) both;-webkit-tap-highlight-color:transparent}
+.sm-stage.open .sm-dial{top:21%;width:min(42vw,170px)}
+.sm-d-rings{position:absolute;inset:-18%;width:136%;height:136%;fill:none;stroke:color-mix(in srgb,var(--is-fg) 55%,transparent);stroke-width:1.5;will-change:transform;backface-visibility:hidden;transform:translateZ(0)}
+.sm-d-rings circle.gd,.sm-d-rings circle.dash{stroke:#fff;stroke-opacity:.8;stroke-dasharray:6 8}.sm-d-rings circle.dot{stroke-dasharray:1 5}.sm-d-rings circle.tick{stroke-width:9;stroke-opacity:.35;stroke-dasharray:1 5}
+.sm-d-rings .sp{fill:var(--is-fg);stroke:none}
+.sm-spin{transform-box:view-box;transform-origin:640px 360px;animation:smSpin 160s linear infinite}
+.sm-spin.slow{animation-duration:120s}.sm-spin.cons{animation-duration:240s}.sm-spin.rev{animation-duration:90s;animation-direction:reverse}
+@keyframes smSpin{to{transform:rotate(360deg)}}
+.sm-ring-t{fill:var(--is-fg);stroke:none;font-size:15px;font-weight:700;letter-spacing:5px;opacity:.8;font-family:ui-monospace,Menlo,monospace}
+.sm-halo,.sm-art{position:absolute;left:50%;top:50%;width:68%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%}
+.sm-halo{background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--is-ac) 40%,#fff) 0,color-mix(in srgb,var(--is-ac) 45%,#1a1d44) 50%,transparent 72%);opacity:.5}
+.sm-art{background-size:cover;background-position:center;opacity:var(--is-op,1);box-shadow:0 0 50px color-mix(in srgb,var(--is-ac) 35%,transparent)}
+.sm-core{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
+.sm-core svg{width:100%;height:100%;overflow:visible;fill:var(--is-ac);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--is-ac) 70%,transparent))}
+.sm-core g{transform-box:view-box;transform-origin:0 0}
+.sm-hint{position:absolute;left:0;right:0;top:calc(50% + min(46vw,190px));text-align:center;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.3em;opacity:.7;animation:smTw 2.2s ease-in-out infinite}
+/* 파편 */
+.sm-shards{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:4}
+.sm-stage.open .sm-shards{top:21%}
+.sm-shards i{position:absolute;left:0;top:0;opacity:0;animation:smShard 1.2s cubic-bezier(.15,.7,.3,1) both}
+@keyframes smShard{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.6)}70%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.1)}}
+/* 둥근 호 메뉴 */
+.sm-wheel{position:absolute;left:0;right:0;top:34%;bottom:0;opacity:0;pointer-events:none;transform:translateY(24px);transition:opacity .7s .35s,transform .9s .35s cubic-bezier(.2,.8,.2,1);touch-action:none;user-select:none}
+.sm-stage.open .sm-wheel{opacity:1;pointer-events:auto;transform:none}
+.sm-arc{position:absolute;inset:0;overflow:visible;fill:none;stroke:color-mix(in srgb,var(--is-fg) 40%,transparent);stroke-width:1}
+.sm-arc .o{stroke-dasharray:2 7;stroke-opacity:.6}
+.sm-dot{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--is-fg) 70%,transparent);will-change:transform}
+.sm-dot.on{background:var(--is-ac);box-shadow:0 0 14px var(--is-ac)}
+.sm-it{position:absolute;left:0;top:0;display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:6px 4px;color:inherit;font-family:inherit;white-space:nowrap;transform-origin:left center;will-change:transform,opacity;cursor:var(--cur-pointer,pointer)}
+.sm-it em{font:700 10px ui-monospace,Menlo,monospace;font-style:normal;opacity:.6;letter-spacing:.08em}
+.sm-it b{font-size:17px;font-weight:700;letter-spacing:.14em}
+.sm-it.on b{font-size:23px;color:#fff;text-shadow:0 0 18px var(--is-ac)}
+.sm-it.on em{color:var(--is-ac);opacity:1}
+.sm-subs{position:absolute;left:0;right:0;bottom:4px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;animation:isOpen .4s both}
+.sm-subs button{background:color-mix(in srgb,var(--is-fg) 10%,transparent);border:1px solid color-mix(in srgb,var(--is-fg) 35%,transparent);color:inherit;border-radius:999px;padding:5px 12px;font:700 11px inherit;font-family:inherit;cursor:var(--cur-pointer,pointer)}
+.sm-subs button:hover{background:var(--is-ac);border-color:var(--is-ac);color:#fff}
+.sm-card{flex:none;display:grid;gap:8px;padding:10px;border-radius:16px;background:color-mix(in srgb,var(--is-fg) 7%,transparent);border:1px solid color-mix(in srgb,var(--is-fg) 20%,transparent);opacity:0;transform:translateY(16px);transition:opacity .6s .6s,transform .7s .6s}
+.sm-stage.open .sm-card{opacity:1;transform:none}
+.sm-card .ms-tabs button{touch-action:manipulation}
+.sm-foot{flex:none;text-align:center;font:700 9px ui-monospace,Menlo,monospace;letter-spacing:.5em;opacity:.55;padding-top:8px}
+.sm-stage.warp .sm-scene,.sm-stage.warp .sm-card{transition:transform .38s ease-in,opacity .38s;transform:scale(1.25);opacity:0}
+body.ms-on .bgm2:has(.panel){touch-action:auto}
