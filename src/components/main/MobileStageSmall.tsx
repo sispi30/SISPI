@@ -27,18 +27,19 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
   const [shards, setShards] = useState(0);
   const [warp, setWarp] = useState(false);
   const [tab, setTab] = useState<'recent' | 'diary'>('recent');
-  const [pos, setPos] = useState(0);
-  const [box, setBox] = useState({ w: 360, h: 300 });
+  const [anim, setAnim] = useState({ pos: 0, k: 0 });
+  const [box, setBox] = useState({ w: 360, h: 520 });
   const sceneRef = useRef<HTMLDivElement>(null);
-  const wheelRef = useRef<HTMLDivElement>(null);
+  const openRef = useRef(false);
   const stageRef = useRef<HTMLElement>(null);
   const tgt = useRef(0);
   const cur = useRef(0);
-  const drag = useRef<{ y: number; p: number; moved: boolean } | null>(null);
+  const kCur = useRef(0);
+  const drag = useRef<{ a: number; p: number; moved: boolean; cap: boolean } | null>(null);
   const N = items.length;
 
   // 첫 장면 → 잠시 뒤 저절로 열린다(파편이 흩어지며) — 원판을 누르면 다시 닫고 열 수 있다
-  const toggle = (to?: boolean) => setOpen(o => { const n = to ?? !o; if (n && !o) setShards(k => k + 1); return n; });
+  const toggle = (to?: boolean) => setOpen(o => { const n = to ?? !o; if (n && !o) setShards(k => k + 1); openRef.current = n; return n; });
   useEffect(() => { const t = setTimeout(() => toggle(true), 1500); return () => clearTimeout(t); }, []);
   useEffect(() => { if (!shards) return; const t = setTimeout(() => setShards(0), 1400); return () => clearTimeout(t); }, [shards]);
 
@@ -46,9 +47,8 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
   useEffect(() => {
     const root = document.documentElement;
     const m = () => {
-      const w = wheelRef.current?.getBoundingClientRect(); if (w) setBox({ w: w.width, h: w.height });
       const s = sceneRef.current?.getBoundingClientRect();
-      if (s) { root.style.setProperty('--ms-vb', `${s.bottom}px`); root.style.setProperty('--ms-vr', `${s.right}px`); }
+      if (s) { setBox({ w: s.width, h: s.height }); root.style.setProperty('--ms-vb', `${s.bottom}px`); root.style.setProperty('--ms-vr', `${s.right}px`); }
     };
     m();
     const ro = new ResizeObserver(m);
@@ -57,27 +57,38 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
     return () => { ro.disconnect(); clearTimeout(t); root.style.removeProperty('--ms-vb'); root.style.removeProperty('--ms-vr'); };
   }, []);
 
-  // 휠이 부드럽게 목표 위치로 따라간다
+  // 카드 고리가 부드럽게 목표 각도로 돌고, 열릴 때 가운데에서 퍼져 나온다
   useEffect(() => {
     let id = 0;
     const loop = () => {
-      const d = tgt.current - cur.current;
-      if (Math.abs(d) > 0.0008) { cur.current += d * (drag.current ? 0.5 : 0.16); setPos(cur.current); }
+      const d = tgt.current - cur.current, kt = openRef.current ? 1 : 0, dk = kt - kCur.current;
+      if (Math.abs(d) > 0.0008 || Math.abs(dk) > 0.001) {
+        cur.current += d * (drag.current?.moved ? 0.5 : 0.14);
+        kCur.current += dk * 0.07;
+        setAnim({ pos: cur.current, k: kCur.current });
+      }
       id = requestAnimationFrame(loop);
     };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
   }, []);
 
-  const ITEM_PX = 50;
-  const down = (e: React.PointerEvent) => { drag.current = { y: e.clientY, p: tgt.current, moved: false }; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); };
-  const move = (e: React.PointerEvent) => {
-    const d = drag.current; if (!d) return;
-    const dy = e.clientY - d.y; if (Math.abs(dy) > 6) d.moved = true;
-    tgt.current = Math.max(-0.4, Math.min(N - 0.6, d.p - dy / ITEM_PX));
+  const step = 360 / Math.max(N, 6);
+  const angOf = (e: { clientX: number; clientY: number }) => {
+    const r = sceneRef.current?.getBoundingClientRect(); if (!r) return 0;
+    return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
   };
-  const up = () => { if (!drag.current) return; tgt.current = Math.max(0, Math.min(N - 1, Math.round(tgt.current))); setTimeout(() => { drag.current = null; }, 0); };
-  const wheel = (e: React.WheelEvent) => { tgt.current = Math.max(0, Math.min(N - 1, Math.round(tgt.current + Math.sign(e.deltaY)))); };
+  const down = (e: React.PointerEvent) => { drag.current = { a: angOf(e), p: tgt.current, moved: false, cap: false }; };
+  const move = (e: React.PointerEvent) => {
+    const d = drag.current; if (!d || !openRef.current) return;
+    let da = angOf(e) - d.a; while (da > 180) da -= 360; while (da < -180) da += 360;
+    if (!d.moved && Math.abs(da) < 3) return;
+    if (!d.moved) { d.moved = true; try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* */ } }
+    d.a = angOf(e); d.p -= da / step;
+    tgt.current = d.p;
+  };
+  const up = () => { const d = drag.current; if (!d) return; if (d.moved) tgt.current = Math.round(tgt.current); setTimeout(() => { drag.current = null; }, 0); };
+  const wheel = (e: React.WheelEvent) => { tgt.current = Math.round(tgt.current + Math.sign(e.deltaY)); };
 
   // 별밭이 손가락(마우스)을 따라 아주 조금 움직인다
   const para = (e: React.PointerEvent) => {
@@ -87,7 +98,9 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
   };
 
   const go = (href: string) => { setWarp(true); setTimeout(() => nav(href), 380); };
-  const idx = Math.max(0, Math.min(N - 1, Math.round(pos)));
+  const mod = (n: number, m: number) => ((n % m) + m) % m;
+  const { pos, k } = anim;
+  const idx = N ? mod(Math.round(pos), N) : 0;
   const curItem = items[idx];
 
   const shardList = useMemo(() => Array.from({ length: 30 }, (_, i) => {
@@ -95,10 +108,12 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
     return { dx: Math.cos(a) * dist, dy: Math.sin(a) * dist, r: (rnd(i, 4) - .5) * 720, s, d: rnd(i, 5) * .12, p: POLYS[i % 3], l: 40 + rnd(i, 6) * 55 };
   }), []);
 
-  const R = box.w * 0.9, cx = box.w * 1.02, cy = box.h / 2, STEP = 11.5;
+  const R = Math.max(90, Math.min(box.w * 0.4, box.h * 0.36)), cx = box.w / 2, cy = box.h / 2;
+  const slots = Math.max(N, 6);
   const place = (i: number) => {
-    const d = i - pos, th = (d * STEP * Math.PI) / 180;
-    return { d, x: cx - R * Math.cos(th), y: cy + R * Math.sin(th), ang: d * STEP };
+    const d = mod(i - pos + N / 2, N) - N / 2;   // 가장 가까운 방향으로 접어 끝과 처음이 이어진다
+    const th = ((90 + d * (360 / slots)) * Math.PI) / 180;
+    return { d, x: cx + Math.cos(th) * R * k, y: cy + Math.sin(th) * R * k * .92, ang: d * (360 / slots) };
   };
 
   return (
@@ -135,21 +150,19 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
           </div>
         )}
 
-        {/* 둥근 호를 따라 늘어선 메뉴 — 위아래로 끌어 돌린다. 가운데(가장 왼쪽으로 튀어나온) 항목이 선택됨 */}
-        <div className="sm-wheel" ref={wheelRef} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}>
-          <svg className="sm-arc" width={box.w} height={box.h} aria-hidden="true"><circle cx={cx} cy={cy} r={R} /><circle cx={cx} cy={cy} r={R + 16} className="o" /></svg>
+        {/* 유리 카드 고리 — 가운데 결정체 둘레를 카드가 돈다. 아래쪽(앞)에 온 카드가 선택. 끌어서 돌린다 */}
+        <div className="sm-ring" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}>
           {items.map((it, i) => {
-            const p = place(i); const a = Math.abs(p.d); if (a > 3.6) return null;
+            const p = place(i); const a = Math.abs(p.d);
             const on = a < .5;
+            const front = Math.max(0, 1 - a / 2);
             return (
-              <React.Fragment key={it.key}>
-                <i className={`sm-dot${on ? ' on' : ''}`} style={{ transform: `translate(${p.x - 5}px,${p.y - 5}px)`, opacity: Math.max(0, 1 - a * .26) }} />
-                <button type="button" className={`sm-it${on ? ' on' : ''}`} tabIndex={on ? 0 : -1}
-                  style={{ transform: `translate(${p.x + 16}px,${p.y}px) translateY(-50%) rotate(${p.ang * .5}deg) scale(${1 - Math.min(a, 3) * .13})`, opacity: Math.max(0, 1 - a * .27) }}
-                  onClick={() => { if (drag.current?.moved) return; if (!on) { tgt.current = i; return; } const h = it.href ?? it.children?.[0]?.href; if (h) go(h); }}>
-                  <em>{it.num}</em><b>{it.label}</b>
-                </button>
-              </React.Fragment>
+              <button type="button" key={it.key} className={`sm-card-it${on ? ' on' : ''}`} tabIndex={on ? 0 : -1}
+                style={{ transform: `translate(${p.x}px,${p.y}px) translate(-50%,-50%) rotate(${p.ang * .35}deg) scale(${(.8 + front * .45) * (.3 + .7 * k)})`, opacity: Math.min(1, k * 1.4) * (.55 + front * .45), zIndex: Math.round(10 - a * 2) }}
+                onClick={() => { if (drag.current?.moved || !open) return; if (!on) { tgt.current = Math.round(pos) + Math.round(p.d); return; } const h = it.href ?? it.children?.[0]?.href; if (h) go(h); }}>
+                <svg viewBox="-14 -14 28 28" aria-hidden="true"><path d={CROSS_D} /></svg>
+                <em>{it.num}</em><b>{it.label}</b>
+              </button>
             );
           })}
         </div>

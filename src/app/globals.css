@@ -3968,8 +3968,8 @@ body.ms-on .bgm2:has(.panel){top:auto;bottom:max(20px,min(calc(100dvh - var(--ms
 .sm-zod span{opacity:.5;animation:smTw 5s ease-in-out infinite}
 .sm-zod span:nth-child(3n){animation-delay:1.2s}.sm-zod span:nth-child(3n+1){animation-delay:2.4s}
 .sm-scene{position:relative;flex:1 1 auto;min-height:0;margin-top:6px}
-.sm-dial{position:absolute;left:50%;top:50%;width:min(80vw,330px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;padding:0;border-radius:50%;cursor:var(--cur-pointer,pointer);transition:top 1s cubic-bezier(.2,.8,.2,1),left 1s cubic-bezier(.2,.8,.2,1),width 1s cubic-bezier(.2,.8,.2,1);animation:isStar 1.4s cubic-bezier(.2,.8,.2,1) both;-webkit-tap-highlight-color:transparent}
-.sm-stage.open .sm-dial{top:21%;width:min(42vw,170px)}
+.sm-dial{z-index:1;position:absolute;left:50%;top:50%;width:min(80vw,330px);aspect-ratio:1;transform:translate(-50%,-50%);border:0;background:none;padding:0;border-radius:50%;cursor:var(--cur-pointer,pointer);transition:top 1s cubic-bezier(.2,.8,.2,1),left 1s cubic-bezier(.2,.8,.2,1),width 1s cubic-bezier(.2,.8,.2,1);animation:isStar 1.4s cubic-bezier(.2,.8,.2,1) both;-webkit-tap-highlight-color:transparent}
+.sm-stage.open .sm-dial{width:min(42vw,168px)}
 .sm-d-rings{position:absolute;inset:-18%;width:136%;height:136%;fill:none;stroke:color-mix(in srgb,var(--is-fg) 55%,transparent);stroke-width:1.5;will-change:transform;backface-visibility:hidden;transform:translateZ(0)}
 .sm-d-rings circle.gd,.sm-d-rings circle.dash{stroke:#fff;stroke-opacity:.8;stroke-dasharray:6 8}.sm-d-rings circle.dot{stroke-dasharray:1 5}.sm-d-rings circle.tick{stroke-width:9;stroke-opacity:.35;stroke-dasharray:1 5}
 .sm-d-rings .sp{fill:var(--is-fg);stroke:none}
@@ -3983,24 +3983,21 @@ body.ms-on .bgm2:has(.panel){top:auto;bottom:max(20px,min(calc(100dvh - var(--ms
 .sm-core{position:absolute;left:50%;top:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);pointer-events:none}
 .sm-core svg{width:100%;height:100%;overflow:visible;fill:var(--is-ac);filter:drop-shadow(0 0 10px color-mix(in srgb,var(--is-ac) 70%,transparent))}
 .sm-core g{transform-box:view-box;transform-origin:0 0}
-.sm-hint{position:absolute;left:0;right:0;top:calc(50% + min(46vw,190px));text-align:center;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.3em;opacity:.7;animation:smTw 2.2s ease-in-out infinite}
+.sm-hint{position:absolute;left:0;right:0;top:calc(50% + min(48vw,200px));text-align:center;font:700 10px ui-monospace,Menlo,monospace;letter-spacing:.3em;opacity:.7;animation:smTw 2.2s ease-in-out infinite}
 /* 파편 */
 .sm-shards{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:4}
-.sm-stage.open .sm-shards{top:21%}
 .sm-shards i{position:absolute;left:0;top:0;opacity:0;animation:smShard 1.2s cubic-bezier(.15,.7,.3,1) both}
 @keyframes smShard{0%{opacity:1;transform:translate(0,0) rotate(0) scale(.6)}70%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.1)}}
-/* 둥근 호 메뉴 */
-.sm-wheel{position:absolute;left:0;right:0;top:34%;bottom:0;opacity:0;pointer-events:none;transform:translateY(24px);transition:opacity .7s .35s,transform .9s .35s cubic-bezier(.2,.8,.2,1);touch-action:none;user-select:none}
-.sm-stage.open .sm-wheel{opacity:1;pointer-events:auto;transform:none}
-.sm-arc{position:absolute;inset:0;overflow:visible;fill:none;stroke:color-mix(in srgb,var(--is-fg) 40%,transparent);stroke-width:1}
-.sm-arc .o{stroke-dasharray:2 7;stroke-opacity:.6}
-.sm-dot{position:absolute;left:0;top:0;width:10px;height:10px;border-radius:50%;background:color-mix(in srgb,var(--is-fg) 70%,transparent);will-change:transform}
-.sm-dot.on{background:var(--is-ac);box-shadow:0 0 14px var(--is-ac)}
-.sm-it{position:absolute;left:0;top:0;display:flex;align-items:baseline;gap:8px;background:none;border:0;padding:6px 4px;color:inherit;font-family:inherit;white-space:nowrap;transform-origin:left center;will-change:transform,opacity;cursor:var(--cur-pointer,pointer)}
-.sm-it em{font:700 10px ui-monospace,Menlo,monospace;font-style:normal;opacity:.6;letter-spacing:.08em}
-.sm-it b{font-size:17px;font-weight:700;letter-spacing:.14em}
-.sm-it.on b{font-size:23px;color:#fff;text-shadow:0 0 18px var(--is-ac)}
-.sm-it.on em{color:var(--is-ac);opacity:1}
+/* 유리 카드 고리 */
+.sm-ring{position:absolute;inset:0;z-index:2;pointer-events:none;touch-action:none;user-select:none}
+.sm-stage.open .sm-ring{pointer-events:auto}
+.sm-card-it{position:absolute;left:0;top:0;width:64px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:8px 4px 9px;border-radius:9px;color:inherit;font-family:inherit;cursor:var(--cur-pointer,pointer);will-change:transform,opacity;pointer-events:auto;
+  background:linear-gradient(155deg,color-mix(in srgb,var(--is-fg) 26%,transparent),color-mix(in srgb,var(--is-fg) 7%,transparent));border:1px solid color-mix(in srgb,var(--is-fg) 55%,transparent);box-shadow:inset 0 0 14px color-mix(in srgb,var(--is-fg) 16%,transparent),0 6px 18px rgba(0,0,0,.25);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sm-card-it svg{width:22px;height:22px;fill:var(--is-fg);opacity:.9}
+.sm-card-it em{font:700 8px ui-monospace,Menlo,monospace;font-style:normal;letter-spacing:.1em;opacity:.65}
+.sm-card-it b{font-size:11px;font-weight:700;letter-spacing:.06em;line-height:1.2;text-align:center;word-break:keep-all;overflow:hidden;max-height:2.5em}
+.sm-card-it.on{border-color:var(--is-ac);box-shadow:inset 0 0 16px color-mix(in srgb,var(--is-ac) 40%,transparent),0 0 22px color-mix(in srgb,var(--is-ac) 60%,transparent)}
+.sm-card-it.on svg{fill:var(--is-ac)}.sm-card-it.on em{color:var(--is-ac);opacity:1}.sm-card-it.on b{color:#fff}
 .sm-subs{position:absolute;left:0;right:0;bottom:4px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;animation:isOpen .4s both}
 .sm-subs button{background:color-mix(in srgb,var(--is-fg) 10%,transparent);border:1px solid color-mix(in srgb,var(--is-fg) 35%,transparent);color:inherit;border-radius:999px;padding:5px 12px;font:700 11px inherit;font-family:inherit;cursor:var(--cur-pointer,pointer)}
 .sm-subs button:hover{background:var(--is-ac);border-color:var(--is-ac);color:#fff}
