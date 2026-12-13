@@ -4276,3 +4276,8 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
 .md-half{overflow:visible;clip-path:inset(-60% -60% 0 -60%)}
 .md-rings{overflow:visible}
 .sm-card-it.on,.sm-card-it.on:hover{background:rgba(255,255,255,.62)}
+
+/* 중형: 반짝이를 화면 전체 겹으로 옮겨 색 전환이 온전히 되게 · 깜빡이는 십자별 */
+.md-fgw .md-sp{position:absolute;left:0;top:0;overflow:visible}
+.md-fgw .md-sp path{fill:currentColor;stroke:none}
+.md-fgw .md-x{position:absolute;transform:translate(-50%,-50%);fill:currentColor;opacity:.2;animation:smTw 3.4s ease-in-out infinite;pointer-events:none}

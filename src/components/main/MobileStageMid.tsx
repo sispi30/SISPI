@@ -11,6 +11,9 @@ interface DiaryRow { key: string; title: string; date: string; href: string; moo
 
 const STAR_D = 'M0 -96Q1.6 -1.6 96 0Q1.6 1.6 0 96Q-1.6 1.6 -96 0Q-1.6 -1.6 0 -96ZM0 -30Q-3 -3 -30 0Q-3 3 0 30Q3 3 30 0Q3 -3 0 -30Z';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const CROSS_D = 'M0-12Q.7-.7 12 0Q.7.7 0 12Q-.7.7-12 0Q-.7-.7 0-12Z';
+/** 깜빡이는 큰 십자별 — [x%, y%, 크기px, 지연s] (지평선 위쪽 화면 전체) */
+const XS: [number, number, number, number][] = [[92, 14, 30, 0], [3, 46, 22, .8], [97, 50, 18, 1.6], [48, 4, 14, .4], [27, 22, 16, 2.1], [73, 20, 20, 1.2], [12, 66, 26, 2.6], [88, 70, 16, .3]];
 const RADII = [.86, .56];   // 바깥 호 · 안쪽 호를 번갈아
 
 function rnd(i: number, k: number) { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
@@ -109,6 +112,14 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
         <polyline className="md-cl" points={pts.map(p => `${p.x},${p.y}`).join(' ')} />
         <line className="md-hz" x1="0" x2={box.w} y1={cy} y2={cy} />
       </svg>
+      <svg className="md-sp" width={box.w} height={box.h} aria-hidden="true">
+        <g transform={`translate(${cx - R * 1.06 - 300 * (R * 2.12 / 680)} ${cy - R * 1.06 - 20 * (R * 2.12 / 680)}) scale(${R * 2.12 / 680})`}>
+          {INTRO_SPARKS.map(([x, y, r], i) => <path key={i} d={introSparkle(x, y, r * 2)} />)}
+        </g>
+      </svg>
+      {XS.map(([x, y, s, d], i) => (
+        <svg key={i} className="md-x" viewBox="-14 -14 28 28" style={{ left: `${x}%`, top: `${(y / 100) * (cy / box.h) * 100}%`, width: s, height: s, animationDelay: `${d}s` }}><path d={CROSS_D} /></svg>
+      ))}
       <svg className="md-cons" width={box.w} height={box.h} aria-hidden="true">
         {items.map((_, i) => {
           const c = conOf(i), p = pts[i], on = i === sel;
@@ -164,7 +175,6 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       {INTRO_RINGS.filter(c => c.cls !== 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className={c.cls} />)}
       <g className="md-spin">{INTRO_RINGS.filter(c => c.cls === 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className="dash" />)}</g>
       <g className="md-spin cons">{INTRO_CONS.map((d, k) => <polyline key={k} points={d} />)}</g>
-      <g className="sparks">{INTRO_SPARKS.map(([x, y, r], i) => <path key={i} className="sp" d={introSparkle(x, y, r * 2)} />)}</g>
     </svg>
   );
 
