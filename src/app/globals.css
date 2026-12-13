@@ -4073,3 +4073,13 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-ticks text{font-family:'Cormorant Garamond',Georgia,serif;font-style:normal;font-size:16px}
 .md-sub button,.md-card .ms-tabs button,.md-card .ms-rows{font-family:inherit}
 .md-foot{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;letter-spacing:.4em}
+
+/* 중형 뷰 — 돌아다니던 번짐(빛줄기) 제거 + 영상 같은 안개 배경 */
+.md-sweep,.md-wipe{display:none!important}
+.md-smoke{position:absolute;left:-15%;top:-10%;width:130%;height:80%;z-index:-1;pointer-events:none;color:color-mix(in srgb,var(--is-fg) 70%,transparent);opacity:.32;animation:mdSmoke 90s ease-in-out infinite alternate;will-change:transform}
+.md-smoke svg{display:block}
+.md-smoke.b{top:20%;height:70%;background:none;animation-duration:140s;animation-direction:alternate-reverse;opacity:.2;transform:scaleX(-1)}
+@keyframes mdSmoke{from{transform:translate3d(-4%,0,0)}to{transform:translate3d(4%,2%,0)}}
+.md-smoke.b{background:radial-gradient(ellipse 50% 40% at 30% 50%,color-mix(in srgb,var(--is-fg) 22%,transparent),transparent 70%),radial-gradient(ellipse 40% 40% at 75% 40%,color-mix(in srgb,var(--is-ac) 18%,transparent),transparent 70%)}
+.md-floor{position:absolute;left:0;right:0;top:80%;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--is-fg) 38%,transparent) 0,color-mix(in srgb,var(--is-fg) 10%,transparent) 22%,transparent 70%)}
+.md-floor::before{content:"";position:absolute;left:10%;right:10%;top:-30px;height:60px;background:radial-gradient(ellipse 50% 50% at 50% 50%,color-mix(in srgb,var(--is-ac) 55%,#fff) 0,transparent 75%);opacity:.55;filter:blur(8px)}

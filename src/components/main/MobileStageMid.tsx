@@ -70,8 +70,20 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   return (
     <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}`} style={vars} aria-label="메뉴">
       <div className="md-dust" aria-hidden="true" />
-      <div className="md-sweep" aria-hidden="true" />
-      <div key={sel} className="md-wipe" aria-hidden="true" />
+      {/* 영상처럼 안개가 낀 배경 — 연기 무늬(한 번만 그림)가 아주 천천히 흐른다 */}
+      <div className="md-smoke" aria-hidden="true">
+        <svg width="100%" height="100%" preserveAspectRatio="none">
+          <filter id="mdSmk" x="0" y="0" width="100%" height="100%">
+            <feTurbulence type="fractalNoise" baseFrequency=".0045 .009" numOctaves="4" seed="7" result="n" />
+            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -.95" result="a" />
+            <feFlood floodColor="currentColor" result="c" />
+            <feComposite in="c" in2="a" operator="in" />
+          </filter>
+          <rect width="100%" height="100%" filter="url(#mdSmk)" />
+        </svg>
+      </div>
+      <div className="md-smoke b" aria-hidden="true" />
+      <div className="md-floor" aria-hidden="true" />
 
       {/* 반원 시계판 */}
       <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
