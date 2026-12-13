@@ -1,0 +1,136 @@
+'use client';
+// 중형 메인 뷰 v2 — 반원 천문 시계판: 지평선 위로 솟은 반원, 둘레의 로마 숫자 눈금, 안쪽에 별처럼 떠 있는 메뉴(점 + 이름),
+// 점끼리 이어진 별자리 선, 지평선 가운데의 빛나는 별(인트로 별), 왼쪽의 큰 제목, 선택이 바뀔 때 지나가는 빛줄기, 아래쪽의 하위 메뉴.
+// 색은 인트로 화면에서 설정한 값(--is-*)을 그대로 쓴다. 메뉴 = 홈페이지에 등록된 메뉴.
+import React, { useEffect, useRef, useState } from 'react';
+import { INTRO_RINGS, introSparkle, INTRO_SPARKS } from '@/lib/introSky';
+import type { SmItem } from '@/components/main/MobileStageSmall';
+
+interface RecentRow { key: string; title: string; where: string; date: string; href: string }
+interface DiaryRow { key: string; title: string; date: string; href: string; mood: string; icon: string; color: string }
+
+const STAR_D = 'M0 -96Q1.6 -1.6 96 0Q1.6 1.6 0 96Q-1.6 1.6 -96 0Q-1.6 -1.6 0 -96ZM0 -30Q-3 -3 -30 0Q-3 3 0 30Q3 3 30 0Q3 -3 0 -30Z';
+const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const RADII = [.8, .52, .67, .9, .42, .74];
+
+export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav, starRef }: {
+  items: SmItem[]; recent: RecentRow[]; diary: DiaryRow[]; vars: React.CSSProperties; img: string | null | undefined;
+  title: string; subtitle: string; nav: (href: string) => void; starRef: React.RefObject<SVGGElement | null>;
+}) {
+  const [sel, setSel] = useState(0);
+  const [tab, setTab] = useState<'recent' | 'diary'>('recent');
+  const [warp, setWarp] = useState(false);
+  const [box, setBox] = useState({ w: 1000, h: 700 });
+  const stageRef = useRef<HTMLElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const N = items.length;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const m = () => {
+      const s = stageRef.current?.getBoundingClientRect(); if (s) setBox({ w: s.width, h: s.height });
+      const a = anchorRef.current?.getBoundingClientRect();
+      if (a) { root.style.setProperty('--ms-vb', `${a.bottom}px`); root.style.setProperty('--ms-vr', `${a.right}px`); }
+    };
+    m();
+    const ro = new ResizeObserver(m);
+    if (stageRef.current) ro.observe(stageRef.current);
+    const t = setTimeout(m, 300);
+    return () => { ro.disconnect(); clearTimeout(t); root.style.removeProperty('--ms-vb'); root.style.removeProperty('--ms-vr'); };
+  }, []);
+
+  const go = (href: string) => { setWarp(true); setTimeout(() => nav(href), 380); };
+  const cur = items[Math.min(sel, N - 1)];
+  const step = (d: number) => setSel(s => (N ? (s + d + N) % N : 0));
+
+  const cx = box.w / 2, cy = box.h * 0.8;
+  const R = Math.max(220, Math.min(box.w * 0.44, box.h * 0.66));
+  const pts = items.map((_, i) => {
+    const th = ((195 + ((i + .5) * 150) / Math.max(N, 1)) * Math.PI) / 180, r = R * RADII[i % RADII.length];
+    return { x: cx + Math.cos(th) * r, y: cy + Math.sin(th) * r };
+  });
+  const ticks = Array.from({ length: 61 }, (_, i) => {
+    const deg = 180 + i * 3, th = (deg * Math.PI) / 180, maj = i % 5 === 0;
+    return { x1: cx + Math.cos(th) * R, y1: cy + Math.sin(th) * R, x2: cx + Math.cos(th) * (R - (maj ? 14 : 7)), y2: cy + Math.sin(th) * (R - (maj ? 14 : 7)), maj };
+  });
+  const roman = ROMAN.map((s, i) => {
+    const th = ((180 + (i + .5) * 15) * Math.PI) / 180;
+    return { s, x: cx + Math.cos(th) * (R + 22), y: cy + Math.sin(th) * (R + 22), a: (i + .5) * 15 - 90 };
+  });
+
+  return (
+    <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}`} style={vars} aria-label="메뉴">
+      <div className="md-dust" aria-hidden="true" />
+      <div className="md-sweep" aria-hidden="true" />
+      <div key={sel} className="md-wipe" aria-hidden="true" />
+
+      {/* 반원 시계판 */}
+      <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
+        <svg className="md-rings" viewBox="300 20 680 680" style={{ height: R * 2.12 }}>
+          {INTRO_RINGS.filter(c => c.cls !== 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className={c.cls} />)}
+          <g className="md-spin">{INTRO_RINGS.filter(c => c.cls === 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className="dash" />)}</g>
+          <g className="sparks">{INTRO_SPARKS.map(([x, y, r], i) => <path key={i} className="sp" d={introSparkle(x, y, r * 2)} />)}</g>
+        </svg>
+        <span className="md-halo" style={{ width: R * .62, height: R * .62 }} />
+        {img && <span className="md-art" style={{ width: R * .62, height: R * .62, backgroundImage: `url("${img}")` }} />}
+        <span className="md-core" style={{ width: R * .3, height: R * .3 }}><svg viewBox="-100 -100 200 200"><g ref={starRef}><path fillRule="evenodd" transform="rotate(-32)" d={STAR_D} /></g></svg></span>
+      </div>
+
+      {/* 눈금 + 로마 숫자 + 별자리 선 + 점 */}
+      <svg className="md-ticks" width={box.w} height={box.h} aria-hidden="true">
+        <path d={`M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}`} className="arc" />
+        {ticks.map((t, i) => <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} className={t.maj ? 'maj' : ''} />)}
+        {roman.map(r => <text key={r.s} x={r.x} y={r.y} transform={`rotate(${r.a} ${r.x} ${r.y})`} textAnchor="middle" dominantBaseline="middle">{r.s}</text>)}
+        <polyline className="md-cl" points={pts.map(p => `${p.x},${p.y}`).join(' ')} />
+        <line className="md-hz" x1="0" x2={box.w} y1={cy} y2={cy} />
+      </svg>
+
+      {items.map((it, i) => {
+        const p = pts[i]; const on = i === sel;
+        return (
+          <button type="button" key={it.key} className={`md-node${on ? ' on' : ''}`} style={{ left: p.x, top: p.y }}
+            onMouseEnter={() => setSel(i)} onFocus={() => setSel(i)}
+            onClick={() => { if (!on) { setSel(i); return; } const h = it.href ?? it.children?.[0]?.href; if (h) go(h); }}>
+            <i />
+            <span><b>{it.label}</b><em>{it.num}{it.children ? ` · ${it.children.length}` : ''}</em></span>
+          </button>
+        );
+      })}
+
+      {/* 왼쪽 제목 */}
+      <div className="md-title" key={`t${sel}`}>
+        <div className="md-t-top">{subtitle || title}</div>
+        <h2>{cur?.label}</h2>
+        <div className="md-t-no">NO.{cur?.num}</div>
+        <div className="md-t-v" aria-hidden="true">{(cur?.label || '').toUpperCase()}.</div>
+      </div>
+
+      {/* 오른쪽 위 — 최신글 / 무드 일기 */}
+      <div className="md-card">
+        <div className="ms-tabs">
+          <button type="button" className={tab === 'recent' ? 'on' : ''} onClick={() => setTab('recent')}>RECENT ENTRIES</button>
+          {diary.length > 0 && <button type="button" className={tab === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>MOOD DIARY</button>}
+        </div>
+        <ol className="ms-rows">
+          {(tab === 'recent' || diary.length === 0 ? recent.slice(0, 3).map((r, i) => (
+            <li key={r.key}><button type="button" onClick={() => go(r.href)}><em>{String(i + 1).padStart(2, '0')}</em><span>{r.title}</span><i>{r.where} · {r.date.slice(5, 10).replace('-', '.')}</i></button></li>
+          )) : diary.slice(0, 3).map(r => (
+            <li key={r.key}><button type="button" onClick={() => go(r.href)}><em className="mood" style={{ background: `color-mix(in srgb, ${r.color} 22%, transparent)`, color: r.color }}>{r.icon}</em><span>{r.title}</span><i>{r.mood ? `${r.mood} · ` : ''}{r.date.slice(5, 10).replace('-', '.')}</i></button></li>
+          )))}
+          {(tab === 'recent' || diary.length === 0) && recent.length === 0 && <li className="ms-empty">새 글이 없습니다</li>}
+        </ol>
+      </div>
+
+      {/* 지평선 아래 — 선택한 메뉴의 하위 항목 + 이전/다음 */}
+      <div className="md-sub" key={`s${sel}`}>
+        <button type="button" className="md-arr" aria-label="이전" onClick={() => step(-1)}>←</button>
+        {cur?.children?.length
+          ? cur.children.map(c => <button type="button" key={c.href} onClick={() => go(c.href)}>{c.label}</button>)
+          : cur?.href ? <button type="button" onClick={() => go(cur.href!)}>OPEN</button> : null}
+        <button type="button" className="md-arr" aria-label="다음" onClick={() => step(1)}>→</button>
+      </div>
+      <div className="md-foot">{(title || '').toUpperCase()}</div>
+      <div className="md-anchor" ref={anchorRef} aria-hidden="true" />
+    </section>
+  );
+}

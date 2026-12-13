@@ -14,6 +14,7 @@ import { useSiteSettings } from '@/lib/siteStore';
 import { useBlobUrl } from '@/lib/blobStore';
 import { useFonts } from '@/lib/fontStore';
 import { INTRO_RINGS, INTRO_CONS, INTRO_SPARKS, INTRO_PLANETS, introSparkle } from '@/lib/introSky';
+import { MidStage } from '@/components/main/MobileStageMid';
 import { SmallStage } from '@/components/main/MobileStageSmall';
 import { PopBtnCard, PopStar, playPianoNote, useRecentRows, useDiaryRows } from '@/components/main/widgets';
 
@@ -114,6 +115,9 @@ export function MobileStage({ mode = 'small' }: { mode?: 'small' | 'mid' }) {
   // 작은 화면은 새 디자인(별밭 · 둥근 호 메뉴 · 파편 전환)
   if (mode === 'small') {
     return <SmallStage items={items} recent={recent} diary={diary} vars={vars} img={img} title={site.title || ''} subtitle={site.subtitle || ''} nav={nav} starRef={starRef} />;
+  }
+  if (mode === 'mid') {
+    return <MidStage items={items} recent={recent} diary={diary} vars={vars} img={img} title={site.title || ''} subtitle={site.subtitle || ''} nav={nav} starRef={starRef} />;
   }
   return (
     <section className={`ms-stage ${mode}`} aria-label="메뉴" style={vars}>
