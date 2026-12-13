@@ -4083,3 +4083,11 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-smoke.b{background:radial-gradient(ellipse 50% 40% at 30% 50%,color-mix(in srgb,var(--is-fg) 22%,transparent),transparent 70%),radial-gradient(ellipse 40% 40% at 75% 40%,color-mix(in srgb,var(--is-ac) 18%,transparent),transparent 70%)}
 .md-floor{position:absolute;left:0;right:0;top:80%;bottom:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--is-fg) 38%,transparent) 0,color-mix(in srgb,var(--is-fg) 10%,transparent) 22%,transparent 70%)}
 .md-floor::before{content:"";position:absolute;left:10%;right:10%;top:-30px;height:60px;background:radial-gradient(ellipse 50% 50% at 50% 50%,color-mix(in srgb,var(--is-ac) 55%,#fff) 0,transparent 75%);opacity:.55;filter:blur(8px)}
+
+/* 소형: 파편 뭉침 제거 · 카드 키움 / 중형: 안개 제거 */
+.sm-shards{display:none!important}
+.md-smoke{display:none!important}
+.sm-card-it{width:86px;height:116px;padding:10px 5px 11px}
+.sm-card-it svg{width:26px;height:26px}
+.sm-card-it em{font-size:9px}
+.sm-card-it b{width:100%;font-size:10.5px;letter-spacing:.02em;overflow:visible;max-height:none;overflow-wrap:anywhere;word-break:normal}

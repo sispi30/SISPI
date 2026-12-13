@@ -108,7 +108,7 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
     return { dx: Math.cos(a) * dist, dy: Math.sin(a) * dist, r: (rnd(i, 4) - .5) * 720, s, d: rnd(i, 5) * .12, p: POLYS[i % 3], l: 40 + rnd(i, 6) * 55 };
   }), []);
 
-  const R = Math.max(90, Math.min(box.w * 0.4, box.h * 0.36)), cx = box.w / 2, cy = box.h / 2;
+  const R = Math.max(90, Math.min(box.w * 0.42, box.h * 0.36)), cx = box.w / 2, cy = box.h / 2;
   const slots = Math.max(N, 6);
   const place = (i: number) => {
     const d = mod(i - pos + N / 2, N) - N / 2;   // 가장 가까운 방향으로 접어 끝과 처음이 이어진다
