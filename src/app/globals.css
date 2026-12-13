@@ -4166,3 +4166,11 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-space{display:none}
 .md-rings.w{clip-path:none;-webkit-mask-image:var(--maskh);mask-image:var(--maskh)}
 .md-fgw.w{clip-path:none;-webkit-mask-image:var(--mask);mask-image:var(--mask)}
+
+/* 중형: 반반 우주는 지평선 위까지만 · 파란 쪽 색 = 중앙 원 색 · 별은 흰색 */
+.md-bgs{bottom:auto}
+.md-bgs .sp-b{background:linear-gradient(180deg,color-mix(in srgb,var(--is-ac) 82%,#000) 0,var(--is-ac) 100%)}
+.md-bgs .sp-b .n1{background:color-mix(in srgb,var(--is-ac) 60%,#fff);opacity:.35}
+.md-bgs .sp-b .n2{background:color-mix(in srgb,var(--is-ac) 70%,#fff);opacity:.25}
+.md-bgs .md-edge{height:200%}
+.md-core svg{fill:#fff;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--is-ac) 80%,transparent))}

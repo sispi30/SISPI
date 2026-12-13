@@ -54,7 +54,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   geo.current = { cx: box.w / 2, cy: box.h * 0.8, R: Math.max(220, Math.min(box.w * 0.44, box.h * 0.66)) };
   useEffect(() => {
     let id = 0;
-    const W = 16;
+    const W = 7;
     const mask = (px: number, py: number, ang: number) => `conic-gradient(from ${ang - 180 - W}deg at ${px}px ${py}px, transparent 0deg, #000 ${2 * W}deg, #000 180deg, transparent ${180 + 2 * W}deg, transparent 360deg)`;
     const loop = (now: number) => {
       const g = geo.current, a = aim.current, s = stageRef.current;
@@ -146,7 +146,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
     <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}`} style={vars} aria-label="메뉴" onPointerMove={onMove}>
       <div className="md-dust" aria-hidden="true" />
       {/* 반반 우주 — 화면 전체. 경계는 중앙 원의 궤도를 따라 마우스 쪽으로 돈다 */}
-      <div className="md-bgs" aria-hidden="true">
+      <div className="md-bgs" aria-hidden="true" style={{ height: cy }}>
         <div className="sp-w"><i className="w1" /><i className="w2" /></div>
         <div className="sp-b">
           <i className="n1" /><i className="n2" />
