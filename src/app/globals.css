@@ -4271,3 +4271,8 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
 .sm-card-it.on,.sm-card-it.on:hover{background:rgba(255,255,255,.8)}
 .sm-subs{z-index:6;pointer-events:none}
 .sm-subs button{pointer-events:auto}
+
+/* 중형: 반짝이가 반원 영역 가장자리에서 잘리지 않게(아래쪽만 지평선에서 자름) / 소형: 선택 카드 더 투명하게 */
+.md-half{overflow:visible;clip-path:inset(-60% -60% 0 -60%)}
+.md-rings{overflow:visible}
+.sm-card-it.on,.sm-card-it.on:hover{background:rgba(255,255,255,.62)}
