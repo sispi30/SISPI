@@ -4300,3 +4300,7 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
 .sm-card .ms-rows li span{font-size:12px}
 .sm-card .ms-rows li i{font-size:9px;padding:1px 7px}
 .sm-subs{bottom:22px}
+
+/* 중형: 목록·플레이어를 대형 뷰와 같은 하단 위치(왼쪽/오른쪽 20px, 아래 20px)에 */
+.md-card{top:auto;bottom:20px;left:20px}
+.md-anchor{bottom:0;right:8px}
