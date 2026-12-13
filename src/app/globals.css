@@ -4218,3 +4218,13 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-card .ms-rows li span{font-size:12px}
 .md-card .ms-rows li i{max-width:90px}
 .md-ticks text{font-size:30px;font-weight:700;font-family:'Cormorant Garamond','Noto Serif KR',Georgia,serif}
+
+/* 중형: 목록을 왼쪽 아래로(지평선 아래는 밝은 바탕이라 파란 글씨 한 겹만) / 소형: 카드 서체를 중형 메뉴와 맞춤 */
+.md-card{top:auto;right:auto;left:1.6%;bottom:44px;width:min(290px,28vw)}
+.md-fgw.w .md-card{display:none}
+.md-fgw .md-card{color:#1E50CB}
+.sm-card-it b{font-family:'Noto Serif KR','Nanum Myeongjo','Song Myung','Hahmlet','Cormorant Garamond',Georgia,'Times New Roman',serif;font-weight:600;letter-spacing:.06em}
+.sm-card-it em{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:12px;letter-spacing:.14em;opacity:.7}
+
+/* 소형: 중앙 별 흰색 */
+.sm-core svg{fill:#fff;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--is-ac) 80%,transparent))}

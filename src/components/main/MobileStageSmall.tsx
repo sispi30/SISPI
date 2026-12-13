@@ -48,7 +48,7 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
     const root = document.documentElement;
     const m = () => {
       const s = sceneRef.current?.getBoundingClientRect();
-      if (s) { setBox({ w: s.width, h: s.height }); root.style.setProperty('--ms-vb', `${s.bottom}px`); root.style.setProperty('--ms-vr', `${s.right}px`); }
+      if (s) { setBox({ w: s.width, h: s.height }); root.style.setProperty('--ms-vb', `${s.bottom - 52}px`); root.style.setProperty('--ms-vr', `${s.right}px`); }
     };
     m();
     const ro = new ResizeObserver(m);
