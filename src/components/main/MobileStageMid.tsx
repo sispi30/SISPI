@@ -48,28 +48,34 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
     return () => { ro.disconnect(); clearTimeout(t); root.style.removeProperty('--ms-vb'); root.style.removeProperty('--ms-vr'); };
   }, []);
 
-  // 파랑/흰색 경계가 마우스를 따라 흐른다(가만히 있으면 천천히 저절로 흐른다)
-  const geo = useRef({ cx: 500, R: 400 });
-  const aim = useRef({ x: -1, t: 0, cur: -1 });
-  geo.current = { cx: box.w / 2, R: Math.max(220, Math.min(box.w * 0.44, box.h * 0.66)) };
+  // 파랑/흰색 경계가 중앙 원을 중심으로 돌며 마우스 방향을 따라간다(가만히 있으면 천천히 저절로 흔들린다)
+  const geo = useRef({ cx: 500, cy: 560, R: 400 });
+  const aim = useRef({ x: -1, y: -1, t: 0, cur: 0 });
+  geo.current = { cx: box.w / 2, cy: box.h * 0.8, R: Math.max(220, Math.min(box.w * 0.44, box.h * 0.66)) };
   useEffect(() => {
     let id = 0;
+    const W = 16;
+    const mask = (px: number, py: number, ang: number) => `conic-gradient(from ${ang - 180 - W}deg at ${px}px ${py}px, transparent 0deg, #000 ${2 * W}deg, #000 180deg, transparent ${180 + 2 * W}deg, transparent 360deg)`;
     const loop = (now: number) => {
       const g = geo.current, a = aim.current, s = stageRef.current;
       if (s) {
-        const idle = now - a.t > 3500;
-        const tx = idle || a.x < 0 ? g.cx + Math.sin(now / 5200) * g.R * .55 : a.x;
-        if (a.cur < 0) a.cur = tx;
-        a.cur += (Math.max(g.cx - g.R, Math.min(g.cx + g.R, tx)) - a.cur) * 0.045;
-        s.style.setProperty('--sx', `${a.cur}px`);
-        s.style.setProperty('--hx', `${a.cur - (g.cx - g.R * 1.06)}px`);
+        let tg: number;
+        if (now - a.t > 3500 || a.x < 0) tg = Math.sin(now / 6000) * 55;
+        else {
+          const dx = a.x - g.cx, dy = a.y - g.cy;
+          tg = dy > -4 ? (dx < 0 ? -80 : 80) : Math.max(-80, Math.min(80, (Math.atan2(dx, -dy) * 180) / Math.PI));
+        }
+        a.cur += (tg - a.cur) * 0.05;
+        s.style.setProperty('--mask', mask(g.cx, g.cy, a.cur));
+        s.style.setProperty('--maskh', mask(g.R * 1.06, g.R * 1.06, a.cur));
+        s.style.setProperty('--ea', `${a.cur}deg`);
       }
       id = requestAnimationFrame(loop);
     };
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
   }, []);
-  const onMove = (e: React.PointerEvent) => { aim.current.x = e.clientX - (stageRef.current?.getBoundingClientRect().left ?? 0); aim.current.t = performance.now(); };
+  const onMove = (e: React.PointerEvent) => { const r = stageRef.current?.getBoundingClientRect(); aim.current.x = e.clientX - (r?.left ?? 0); aim.current.y = e.clientY - (r?.top ?? 0); aim.current.t = performance.now(); };
 
   const go = (href: string) => { setWarp(true); setTimeout(() => nav(href), 380); };
   const cur = items[Math.min(sel, N - 1)];
@@ -86,6 +92,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
     return { x1: cx + Math.cos(th) * R, y1: cy + Math.sin(th) * R, x2: cx + Math.cos(th) * (R - (maj ? 14 : 7)), y2: cy + Math.sin(th) * (R - (maj ? 14 : 7)), maj };
   });
   const stars = Array.from({ length: 110 }, (_, i) => ({ a: Math.PI + rnd(i, 11) * Math.PI, r: Math.sqrt(rnd(i, 12)), z: .5 + rnd(i, 13) * 1.5, tw: i % 3 === 0, d: rnd(i, 14) * 4 }));
+  const bgStars = Array.from({ length: 170 }, (_, i) => ({ x: rnd(i, 21), y: rnd(i, 22), z: .5 + rnd(i, 23) * 1.5, tw: i % 3 === 0, d: rnd(i, 24) * 4 }));
   const roman = ROMAN.map((s, i) => {
     const th = ((180 + (i + .5) * 15) * Math.PI) / 180;
     return { s, x: cx + Math.cos(th) * (R + 22), y: cy + Math.sin(th) * (R + 22), a: (i + .5) * 15 - 90 };
@@ -138,6 +145,17 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   return (
     <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}`} style={vars} aria-label="메뉴" onPointerMove={onMove}>
       <div className="md-dust" aria-hidden="true" />
+      {/* 반반 우주 — 화면 전체. 경계는 중앙 원의 궤도를 따라 마우스 쪽으로 돈다 */}
+      <div className="md-bgs" aria-hidden="true">
+        <div className="sp-w"><i className="w1" /><i className="w2" /></div>
+        <div className="sp-b">
+          <i className="n1" /><i className="n2" />
+          <svg width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`}>
+            {bgStars.map((s, i) => <circle key={i} cx={s.x * box.w} cy={s.y * box.h} r={s.z} className={s.tw ? 'tw' : ''} style={{ animationDelay: `${s.d}s` }} />)}
+          </svg>
+        </div>
+        <div className="md-edge" style={{ left: cx, top: cy }} />
+      </div>
       {/* 영상처럼 안개가 낀 배경 — 연기 무늬(한 번만 그림)가 아주 천천히 흐른다 */}
       <div className="md-smoke" aria-hidden="true">
         <svg width="100%" height="100%" preserveAspectRatio="none">
@@ -159,15 +177,6 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
 
       {/* 반원 시계판 */}
       <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
-        {/* 우주 배경 — 푸른 성운 + 별밭 (반원 안쪽) */}
-        <div className="md-space" style={{ borderRadius: `${R * 1.06}px ${R * 1.06}px 0 0` }}>
-          <div className="sp-w"><i className="w1" /><i className="w2" /></div>
-          <div className="sp-b"><i className="n1" /><i className="n2" />
-          <svg viewBox={`0 0 ${R * 2.12} ${R * 1.06}`} width={R * 2.12} height={R * 1.06}>
-            {stars.map((s, i) => <circle key={i} cx={R * 1.06 + Math.cos(s.a) * s.r * R * 1.04} cy={R * 1.06 + Math.sin(s.a) * s.r * R * 1.04} r={s.z} className={s.tw ? 'tw' : ''} style={{ animationDelay: `${s.d}s` }} />)}
-          </svg></div>
-          <div className="md-edge" />
-        </div>
         {rings(false)}
         {rings(true)}
         <span className="md-halo" style={{ width: R * .62, height: R * .62 }} />

@@ -4147,3 +4147,22 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-ticks .arc,.md-ticks .md-hz{stroke:currentColor;opacity:.8}
 .md-cons polyline{stroke:currentColor}.md-cons path{fill:currentColor}
 .md-node{color:inherit}
+
+/* ===== 중형 뷰 — 반반 우주: 화면 전체 · 부드러운 그라데이션 경계 · 중앙 원 궤도를 따라 회전 ===== */
+.md-bgs{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.md-bgs .sp-b,.md-bgs .sp-w{position:absolute;inset:0;overflow:hidden;clip-path:none}
+.md-bgs .sp-b{background:linear-gradient(180deg,color-mix(in srgb,var(--is-ac) 40%,#050a28) 0,color-mix(in srgb,var(--is-ac) 24%,#050a28) 70%,color-mix(in srgb,var(--is-ac) 35%,#050a28) 100%);-webkit-mask-image:var(--mask);mask-image:var(--mask)}
+.md-bgs .sp-b i{position:absolute;border-radius:50%;filter:blur(60px);will-change:transform}
+.md-bgs .sp-b .n1{left:4%;top:8%;width:44%;height:60%;background:color-mix(in srgb,var(--is-ac) 70%,#1a2a8a);opacity:.5;animation:mdNeb 70s ease-in-out infinite alternate}
+.md-bgs .sp-b .n2{right:8%;top:30%;width:40%;height:55%;background:color-mix(in srgb,var(--is-fg) 70%,#fff);opacity:.25;animation:mdNeb 90s ease-in-out infinite alternate-reverse}
+.md-bgs svg{position:absolute;left:0;top:0}
+.md-bgs circle{fill:#fff;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--is-ac) 90%,transparent))}
+.md-bgs circle.tw{animation:smTw 3.6s ease-in-out infinite}
+.md-bgs .sp-w{background:linear-gradient(180deg,#fff 0,color-mix(in srgb,#fff 82%,var(--is-ac)) 100%)}
+.md-bgs .sp-w i{position:absolute;border-radius:50%;filter:blur(50px)}
+.md-bgs .w1{left:45%;top:5%;width:35%;height:55%;background:color-mix(in srgb,var(--is-ac) 22%,#fff);opacity:.6;animation:mdNeb 80s ease-in-out infinite alternate}
+.md-bgs .w2{right:0;top:40%;width:40%;height:55%;background:color-mix(in srgb,var(--is-ac) 30%,#fff);opacity:.5;animation:mdNeb 100s ease-in-out infinite alternate-reverse}
+.md-bgs .md-edge{position:absolute;width:160px;height:320%;transform:translate(-50%,-50%) rotate(var(--ea,0deg));background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--is-ac) 45%,#fff) 38%,#fff 50%,color-mix(in srgb,var(--is-ac) 35%,#fff) 62%,transparent);filter:blur(18px);opacity:.75}
+.md-space{display:none}
+.md-rings.w{clip-path:none;-webkit-mask-image:var(--maskh);mask-image:var(--maskh)}
+.md-fgw.w{clip-path:none;-webkit-mask-image:var(--mask);mask-image:var(--mask)}
