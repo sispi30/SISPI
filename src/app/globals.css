@@ -4281,3 +4281,22 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
 .md-fgw .md-sp{position:absolute;left:0;top:0;overflow:visible}
 .md-fgw .md-sp path{fill:currentColor;stroke:none}
 .md-fgw .md-x{position:absolute;transform:translate(-50%,-50%);fill:currentColor;opacity:.2;animation:smTw 3.4s ease-in-out infinite;pointer-events:none}
+
+/* 중형: 반짝이가 마우스를 따라 살짝 움직임 · 목록 3개(가로 길게) / 소형: 목록 3개 + 간격 */
+.md-stage{--px:0;--py:0}
+.md-fgw .md-x,.md-fgw .md-sp{translate:calc(var(--px,0)*16px) calc(var(--py,0)*16px);transition:translate .35s ease-out}
+.md-bgs svg{translate:calc(var(--px,0)*-8px) calc(var(--py,0)*-8px);transition:translate .5s ease-out}
+.md-card{width:min(400px,36vw);top:calc(80% + 8px);padding:7px 9px;gap:5px}
+.md-card .ms-rows{gap:4px}
+.md-card .ms-rows li button{padding:3px 8px;gap:8px;border-radius:10px}
+.md-card .ms-rows li em{min-width:20px;height:18px;font-size:9px}
+.md-card .ms-rows li span{font-size:11.5px}
+.md-card .ms-rows li i{font-size:9px;padding:1px 7px;max-width:130px}
+.md-card .ms-tabs button{padding:2px 10px;font-size:9px}
+.sm-card{gap:6px;padding:8px 10px;margin-top:16px}
+.sm-card .ms-rows{gap:5px}
+.sm-card .ms-rows li button{padding:4px 9px;gap:8px;border-radius:11px}
+.sm-card .ms-rows li em{min-width:22px;height:20px;font-size:9.5px}
+.sm-card .ms-rows li span{font-size:12px}
+.sm-card .ms-rows li i{font-size:9px;padding:1px 7px}
+.sm-subs{bottom:22px}

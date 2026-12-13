@@ -80,7 +80,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
     id = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(id);
   }, []);
-  const onMove = (e: React.PointerEvent) => { const r = stageRef.current?.getBoundingClientRect(); aim.current.x = e.clientX - (r?.left ?? 0); aim.current.y = e.clientY - (r?.top ?? 0); aim.current.t = performance.now(); };
+  const onMove = (e: React.PointerEvent) => { const r = stageRef.current?.getBoundingClientRect(); if (r && stageRef.current) { stageRef.current.style.setProperty('--px', String((e.clientX - r.left) / r.width * 2 - 1)); stageRef.current.style.setProperty('--py', String((e.clientY - r.top) / r.height * 2 - 1)); } aim.current.x = e.clientX - (r?.left ?? 0); aim.current.y = e.clientY - (r?.top ?? 0); aim.current.t = performance.now(); };
 
   const go = (href: string) => { setWarp(true); setTimeout(() => nav(href), 380); };
   const cur = items[Math.min(sel, N - 1)];
@@ -159,9 +159,9 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
           {diary.length > 0 && <button type="button" className={tab === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>MOOD DIARY</button>}
         </div>
         <ol className="ms-rows">
-          {(tab === 'recent' || diary.length === 0 ? recent.slice(0, 2).map((r, i) => (
+          {(tab === 'recent' || diary.length === 0 ? recent.slice(0, 3).map((r, i) => (
             <li key={r.key}><button type="button" onClick={() => go(r.href)}><em>{String(i + 1).padStart(2, '0')}</em><span>{r.title}</span><i>{r.where} · {r.date.slice(5, 10).replace('-', '.')}</i></button></li>
-          )) : diary.slice(0, 2).map(r => (
+          )) : diary.slice(0, 3).map(r => (
             <li key={r.key}><button type="button" onClick={() => go(r.href)}><em className="mood" style={{ background: `color-mix(in srgb, ${r.color} 22%, transparent)`, color: r.color }}>{r.icon}</em><span>{r.title}</span><i>{r.mood ? `${r.mood} · ` : ''}{r.date.slice(5, 10).replace('-', '.')}</i></button></li>
           )))}
           {(tab === 'recent' || diary.length === 0) && recent.length === 0 && <li className="ms-empty">새 글이 없습니다</li>}
