@@ -4091,3 +4091,13 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .sm-card-it svg{width:26px;height:26px}
 .sm-card-it em{font-size:9px}
 .sm-card-it b{width:100%;font-size:10.5px;letter-spacing:.02em;overflow:visible;max-height:none;overflow-wrap:anywhere;word-break:normal}
+
+/* 중형 뷰 — 하위 메뉴: 테두리 없는 글자 + 이탤릭 번호 + 마름모, 완만한 아치로 배치 */
+.md-sub{gap:44px;align-items:flex-start;padding-top:6px}
+.md-sub button.md-sc,.md-sub button.md-sc:hover{background:none;border:0;border-radius:0;padding:0;color:inherit;display:grid;justify-items:center;gap:5px;transition:transform .3s}
+.md-sc b{font-size:15px;font-weight:600;letter-spacing:.24em;opacity:.9}
+.md-sc em{font:italic 11px 'Cormorant Garamond',Georgia,serif;letter-spacing:.2em;opacity:.55}
+.md-sc s{width:7px;height:7px;border:1px solid var(--is-fg);transform:rotate(45deg);margin-top:3px;transition:all .25s;text-decoration:none}
+.md-sc:hover b{color:#fff;text-shadow:0 0 12px var(--is-ac);opacity:1}
+.md-sc:hover s{background:var(--is-ac);border-color:var(--is-ac);box-shadow:0 0 10px var(--is-ac)}
+.md-sub .md-arr{opacity:.6;font-size:22px;margin-top:-4px}.md-sub .md-arr:hover{background:none;color:#fff;opacity:1}

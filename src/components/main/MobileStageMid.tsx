@@ -11,7 +11,7 @@ interface DiaryRow { key: string; title: string; date: string; href: string; moo
 
 const STAR_D = 'M0 -96Q1.6 -1.6 96 0Q1.6 1.6 0 96Q-1.6 1.6 -96 0Q-1.6 -1.6 0 -96ZM0 -30Q-3 -3 -30 0Q-3 3 0 30Q3 3 30 0Q3 -3 0 -30Z';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
-const RADII = [.8, .52, .67, .9, .42, .74];
+const RADII = [.86, .56];   // 바깥 호 · 안쪽 호를 번갈아
 
 function rnd(i: number, k: number) { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
 /** 메뉴마다 하나씩 — 별 6~8개를 가는 선으로 이은 작은 별자리(항목 번호로 모양이 정해진다) */
@@ -55,7 +55,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   const cx = box.w / 2, cy = box.h * 0.8;
   const R = Math.max(220, Math.min(box.w * 0.44, box.h * 0.66));
   const pts = items.map((_, i) => {
-    const th = ((195 + ((i + .5) * 150) / Math.max(N, 1)) * Math.PI) / 180, r = R * RADII[i % RADII.length];
+    const th = ((198 + ((i + .5) * 144) / Math.max(N, 1)) * Math.PI) / 180, r = R * RADII[i % RADII.length];
     return { x: cx + Math.cos(th) * r, y: cy + Math.sin(th) * r };
   });
   const ticks = Array.from({ length: 61 }, (_, i) => {
@@ -159,9 +159,15 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       {/* 지평선 아래 — 선택한 메뉴의 하위 항목 + 이전/다음 */}
       <div className="md-sub" key={`s${sel}`}>
         <button type="button" className="md-arr" aria-label="이전" onClick={() => step(-1)}>←</button>
-        {cur?.children?.length
-          ? cur.children.map(c => <button type="button" key={c.href} onClick={() => go(c.href)}>{c.label}</button>)
-          : cur?.href ? <button type="button" onClick={() => go(cur.href!)}>OPEN</button> : null}
+        {(() => {
+          const list = cur?.children?.length ? cur.children : cur?.href ? [{ label: 'OPEN', href: cur.href }] : [];
+          const mid = (list.length - 1) / 2;
+          return list.map((c, k) => (
+            <button type="button" className="md-sc" key={c.href} style={{ transform: `translateY(${((k - mid) ** 2 * 5).toFixed(1)}px)` }} onClick={() => go(c.href)}>
+              <b>{c.label}</b><em>{String(k + 1).padStart(2, '0')}</em><s />
+            </button>
+          ));
+        })()}
         <button type="button" className="md-arr" aria-label="다음" onClick={() => step(1)}>→</button>
       </div>
       <div className="md-foot">{(title || '').toUpperCase()}</div>
