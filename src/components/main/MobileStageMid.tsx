@@ -132,6 +132,30 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
             </button>
           );
       })}
+      {/* 왼쪽 제목 */}
+      <div className="md-title" key={`t${sel}`}>
+        <div className="md-t-top">{subtitle || title}</div>
+        <h2>{cur?.label}</h2>
+        <div className="md-t-no">NO.{cur?.num}</div>
+        <div className="md-t-v" aria-hidden="true">{(cur?.label || '').toUpperCase()}.</div>
+      </div>
+
+      {/* 오른쪽 위 — 최신글 / 무드 일기 */}
+      <div className="md-card">
+        <div className="ms-tabs">
+          <button type="button" className={tab === 'recent' ? 'on' : ''} onClick={() => setTab('recent')}>RECENT ENTRIES</button>
+          {diary.length > 0 && <button type="button" className={tab === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>MOOD DIARY</button>}
+        </div>
+        <ol className="ms-rows">
+          {(tab === 'recent' || diary.length === 0 ? recent.slice(0, 3).map((r, i) => (
+            <li key={r.key}><button type="button" onClick={() => go(r.href)}><em>{String(i + 1).padStart(2, '0')}</em><span>{r.title}</span><i>{r.where} · {r.date.slice(5, 10).replace('-', '.')}</i></button></li>
+          )) : diary.slice(0, 3).map(r => (
+            <li key={r.key}><button type="button" onClick={() => go(r.href)}><em className="mood" style={{ background: `color-mix(in srgb, ${r.color} 22%, transparent)`, color: r.color }}>{r.icon}</em><span>{r.title}</span><i>{r.mood ? `${r.mood} · ` : ''}{r.date.slice(5, 10).replace('-', '.')}</i></button></li>
+          )))}
+          {(tab === 'recent' || diary.length === 0) && recent.length === 0 && <li className="ms-empty">새 글이 없습니다</li>}
+        </ol>
+      </div>
+
     </div>
   );
   const rings = (w: boolean) => (
@@ -189,48 +213,6 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       {/* 눈금 · 별자리 · 메뉴 — 파란 쪽(왼쪽)에서는 흰색, 흰 쪽(오른쪽)에서는 파란색으로 두 겹을 겹친다 */}
       {fg(false)}
       {fg(true)}
-
-      {/* 지평선 아래 — 반원 라인 (영상 아래쪽의 호) */}
-      <svg className="md-under" width={box.w} height={box.h} aria-hidden="true">
-        {[1.02, .8, .58, .34].map((k, i) => <path key={i} d={`M${cx - R * k} ${cy + 118 + i * 30 + R * k * .5}A${R * k} ${R * k * .5} 0 0 1 ${cx + R * k} ${cy + 118 + i * 30 + R * k * .5}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
-      </svg>
-
-      {/* 반원 시계판 */}
-      <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
-        {rings(false)}
-        {rings(true)}
-        <span className="md-halo" style={{ width: R * .62, height: R * .62 }} />
-        {img && <span className="md-art" style={{ width: R * .62, height: R * .62, backgroundImage: `url("${img}")` }} />}
-        <span className="md-core" style={{ width: R * .3, height: R * .3 }}><svg viewBox="-100 -100 200 200"><g ref={starRef}><path fillRule="evenodd" transform="rotate(-32)" d={STAR_D} /></g></svg></span>
-      </div>
-
-      {/* 눈금 · 별자리 · 메뉴 — 파란 쪽(왼쪽)에서는 흰색, 흰 쪽(오른쪽)에서는 파란색으로 두 겹을 겹친다 */}
-      {fg(false)}
-      {fg(true)}
-
-      {/* 왼쪽 제목 */}
-      <div className="md-title" key={`t${sel}`}>
-        <div className="md-t-top">{subtitle || title}</div>
-        <h2>{cur?.label}</h2>
-        <div className="md-t-no">NO.{cur?.num}</div>
-        <div className="md-t-v" aria-hidden="true">{(cur?.label || '').toUpperCase()}.</div>
-      </div>
-
-      {/* 오른쪽 위 — 최신글 / 무드 일기 */}
-      <div className="md-card">
-        <div className="ms-tabs">
-          <button type="button" className={tab === 'recent' ? 'on' : ''} onClick={() => setTab('recent')}>RECENT ENTRIES</button>
-          {diary.length > 0 && <button type="button" className={tab === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>MOOD DIARY</button>}
-        </div>
-        <ol className="ms-rows">
-          {(tab === 'recent' || diary.length === 0 ? recent.slice(0, 3).map((r, i) => (
-            <li key={r.key}><button type="button" onClick={() => go(r.href)}><em>{String(i + 1).padStart(2, '0')}</em><span>{r.title}</span><i>{r.where} · {r.date.slice(5, 10).replace('-', '.')}</i></button></li>
-          )) : diary.slice(0, 3).map(r => (
-            <li key={r.key}><button type="button" onClick={() => go(r.href)}><em className="mood" style={{ background: `color-mix(in srgb, ${r.color} 22%, transparent)`, color: r.color }}>{r.icon}</em><span>{r.title}</span><i>{r.mood ? `${r.mood} · ` : ''}{r.date.slice(5, 10).replace('-', '.')}</i></button></li>
-          )))}
-          {(tab === 'recent' || diary.length === 0) && recent.length === 0 && <li className="ms-empty">새 글이 없습니다</li>}
-        </ol>
-      </div>
 
       {/* 지평선 아래 — 선택한 메뉴의 하위 항목 + 이전/다음 */}
       <div className="md-sub" key={`s${sel}`}>
