@@ -4198,3 +4198,10 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-fgw.w .md-card{pointer-events:none}
 .md-fgw.w .ms-rows li em,.md-fgw.w .ms-tabs button.on{color:#1E50CB}
 .md-fgw.w .ms-rows li em.mood{color:inherit}
+
+/* 중형: 마스크가 걸린 겹 안에서는 backdrop-filter가 내용까지 가리는 경우가 있어 끈다 + 흰 겹 글자색을 명시 */
+.md-fgw .md-card{-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--is-fg) 9%,transparent)}
+.md-fgw.w .md-card,.md-fgw.w .ms-rows li button,.md-fgw.w .ms-rows li span,.md-fgw.w .ms-rows li i,.md-fgw.w .ms-tabs button{color:#fff}
+.md-fgw.w .ms-tabs button.on{background:#fff;border-color:#fff;color:#1E50CB}
+.md-fgw.w .ms-rows li em:not(.mood){background:#fff;color:#1E50CB}
+.md-fgw:not(.w) .ms-tabs button.on{background:var(--is-ac);color:#fff}
