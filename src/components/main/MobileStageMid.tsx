@@ -48,6 +48,29 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
     return () => { ro.disconnect(); clearTimeout(t); root.style.removeProperty('--ms-vb'); root.style.removeProperty('--ms-vr'); };
   }, []);
 
+  // 파랑/흰색 경계가 마우스를 따라 흐른다(가만히 있으면 천천히 저절로 흐른다)
+  const geo = useRef({ cx: 500, R: 400 });
+  const aim = useRef({ x: -1, t: 0, cur: -1 });
+  geo.current = { cx: box.w / 2, R: Math.max(220, Math.min(box.w * 0.44, box.h * 0.66)) };
+  useEffect(() => {
+    let id = 0;
+    const loop = (now: number) => {
+      const g = geo.current, a = aim.current, s = stageRef.current;
+      if (s) {
+        const idle = now - a.t > 3500;
+        const tx = idle || a.x < 0 ? g.cx + Math.sin(now / 5200) * g.R * .55 : a.x;
+        if (a.cur < 0) a.cur = tx;
+        a.cur += (Math.max(g.cx - g.R, Math.min(g.cx + g.R, tx)) - a.cur) * 0.045;
+        s.style.setProperty('--sx', `${a.cur}px`);
+        s.style.setProperty('--hx', `${a.cur - (g.cx - g.R * 1.06)}px`);
+      }
+      id = requestAnimationFrame(loop);
+    };
+    id = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(id);
+  }, []);
+  const onMove = (e: React.PointerEvent) => { aim.current.x = e.clientX - (stageRef.current?.getBoundingClientRect().left ?? 0); aim.current.t = performance.now(); };
+
   const go = (href: string) => { setWarp(true); setTimeout(() => nav(href), 380); };
   const cur = items[Math.min(sel, N - 1)];
   const step = (d: number) => setSel(s => (N ? (s + d + N) % N : 0));
@@ -68,8 +91,52 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
     return { s, x: cx + Math.cos(th) * (R + 22), y: cy + Math.sin(th) * (R + 22), a: (i + .5) * 15 - 90 };
   });
 
+  const fg = (w: boolean) => (
+    <div className={`md-fgw${w ? ' w' : ''}`} aria-hidden={w ? true : undefined}>
+      <svg className="md-ticks" width={box.w} height={box.h} aria-hidden="true">
+        <path d={`M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}`} className="arc" />
+        {ticks.map((t, i) => <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} className={t.maj ? 'maj' : ''} />)}
+        {roman.map(r => <text key={r.s} x={r.x} y={r.y} transform={`rotate(${r.a} ${r.x} ${r.y})`} textAnchor="middle" dominantBaseline="middle">{r.s}</text>)}
+        <polyline className="md-cl" points={pts.map(p => `${p.x},${p.y}`).join(' ')} />
+        <line className="md-hz" x1="0" x2={box.w} y1={cy} y2={cy} />
+      </svg>
+      <svg className="md-cons" width={box.w} height={box.h} aria-hidden="true">
+        {items.map((_, i) => {
+          const c = conOf(i), p = pts[i], on = i === sel;
+          return (
+            <g key={i} className={on ? 'on' : ''} transform={`translate(${p.x - 70} ${p.y - 62})`}>
+              <polyline points={c.map(q => q.join(',')).join(' ')} />
+              {c.map((q, k) => <path key={k} d={introSparkle(q[0], q[1], k % 3 === 0 ? 5 : 2.6)} />)}
+            </g>
+          );
+        })}
+      </svg>
+      {items.map((it, i) => {
+        const p = pts[i]; const on = i === sel;
+        const inner = (<><i /><span><b>{it.label}</b><em>{it.num}{it.children ? ` · ${it.children.length}` : ''}</em></span></>);
+        return w
+          ? <div key={it.key} className={`md-node${on ? ' on' : ''}`} style={{ left: p.x, top: p.y }}>{inner}</div>
+          : (
+            <button type="button" key={it.key} className={`md-node${on ? ' on' : ''}`} style={{ left: p.x, top: p.y }}
+              onMouseEnter={() => setSel(i)} onFocus={() => setSel(i)}
+              onClick={() => { if (!on) { setSel(i); return; } const h = it.href ?? it.children?.[0]?.href; if (h) go(h); }}>
+              {inner}
+            </button>
+          );
+      })}
+    </div>
+  );
+  const rings = (w: boolean) => (
+    <svg className={`md-rings${w ? ' w' : ''}`} viewBox="300 20 680 680" style={{ height: R * 2.12 }}>
+      {INTRO_RINGS.filter(c => c.cls !== 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className={c.cls} />)}
+      <g className="md-spin">{INTRO_RINGS.filter(c => c.cls === 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className="dash" />)}</g>
+      <g className="md-spin cons">{INTRO_CONS.map((d, k) => <polyline key={k} points={d} />)}</g>
+      <g className="sparks">{INTRO_SPARKS.map(([x, y, r], i) => <path key={i} className="sp" d={introSparkle(x, y, r * 2)} />)}</g>
+    </svg>
+  );
+
   return (
-    <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}`} style={vars} aria-label="메뉴">
+    <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}`} style={vars} aria-label="메뉴" onPointerMove={onMove}>
       <div className="md-dust" aria-hidden="true" />
       {/* 영상처럼 안개가 낀 배경 — 연기 무늬(한 번만 그림)가 아주 천천히 흐른다 */}
       <div className="md-smoke" aria-hidden="true">
@@ -87,62 +154,30 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       <div className="md-floor" aria-hidden="true" />
       {/* 지평선 아래 — 반원 라인 (영상 아래쪽의 호) */}
       <svg className="md-under" width={box.w} height={box.h} aria-hidden="true">
-        {[1.02, .8, .58, .34].map((k, i) => <path key={i} d={`M${cx - R * k} ${cy}A${R * k} ${R * k * .55} 0 0 0 ${cx + R * k} ${cy}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
+        {[1.02, .8, .58, .34].map((k, i) => <path key={i} d={`M${cx - R * k} ${cy + 46 + i * 30 + R * k * .5}A${R * k} ${R * k * .5} 0 0 1 ${cx + R * k} ${cy + 46 + i * 30 + R * k * .5}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
       </svg>
 
       {/* 반원 시계판 */}
       <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
         {/* 우주 배경 — 푸른 성운 + 별밭 (반원 안쪽) */}
         <div className="md-space" style={{ borderRadius: `${R * 1.06}px ${R * 1.06}px 0 0` }}>
-          <i className="n1" /><i className="n2" />
+          <div className="sp-w"><i className="w1" /><i className="w2" /></div>
+          <div className="sp-b"><i className="n1" /><i className="n2" />
           <svg viewBox={`0 0 ${R * 2.12} ${R * 1.06}`} width={R * 2.12} height={R * 1.06}>
             {stars.map((s, i) => <circle key={i} cx={R * 1.06 + Math.cos(s.a) * s.r * R * 1.04} cy={R * 1.06 + Math.sin(s.a) * s.r * R * 1.04} r={s.z} className={s.tw ? 'tw' : ''} style={{ animationDelay: `${s.d}s` }} />)}
-          </svg>
+          </svg></div>
+          <div className="md-edge" />
         </div>
-        <svg className="md-rings" viewBox="300 20 680 680" style={{ height: R * 2.12 }}>
-          {INTRO_RINGS.filter(c => c.cls !== 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className={c.cls} />)}
-          <g className="md-spin">{INTRO_RINGS.filter(c => c.cls === 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className="dash" />)}</g>
-          <g className="md-spin cons">{INTRO_CONS.map((d, k) => <polyline key={k} points={d} />)}</g>
-          <g className="sparks">{INTRO_SPARKS.map(([x, y, r], i) => <path key={i} className="sp" d={introSparkle(x, y, r * 2)} />)}</g>
-        </svg>
+        {rings(false)}
+        {rings(true)}
         <span className="md-halo" style={{ width: R * .62, height: R * .62 }} />
         {img && <span className="md-art" style={{ width: R * .62, height: R * .62, backgroundImage: `url("${img}")` }} />}
         <span className="md-core" style={{ width: R * .3, height: R * .3 }}><svg viewBox="-100 -100 200 200"><g ref={starRef}><path fillRule="evenodd" transform="rotate(-32)" d={STAR_D} /></g></svg></span>
       </div>
 
-      {/* 눈금 + 로마 숫자 + 별자리 선 + 점 */}
-      <svg className="md-ticks" width={box.w} height={box.h} aria-hidden="true">
-        <path d={`M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}`} className="arc" />
-        {ticks.map((t, i) => <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} className={t.maj ? 'maj' : ''} />)}
-        {roman.map(r => <text key={r.s} x={r.x} y={r.y} transform={`rotate(${r.a} ${r.x} ${r.y})`} textAnchor="middle" dominantBaseline="middle">{r.s}</text>)}
-        <polyline className="md-cl" points={pts.map(p => `${p.x},${p.y}`).join(' ')} />
-        <line className="md-hz" x1="0" x2={box.w} y1={cy} y2={cy} />
-      </svg>
-
-      {/* 메뉴마다 작은 별자리 — 점 뒤쪽에 옅게 떠 있다가 선택되면 선이 그려진다 */}
-      <svg className="md-cons" width={box.w} height={box.h} aria-hidden="true">
-        {items.map((_, i) => {
-          const c = conOf(i), p = pts[i], on = i === sel;
-          return (
-            <g key={i} className={on ? 'on' : ''} transform={`translate(${p.x - 70} ${p.y - 62})`}>
-              <polyline points={c.map(q => q.join(',')).join(' ')} />
-              {c.map((q, k) => <path key={k} d={introSparkle(q[0], q[1], k % 3 === 0 ? 5 : 2.6)} />)}
-            </g>
-          );
-        })}
-      </svg>
-
-      {items.map((it, i) => {
-        const p = pts[i]; const on = i === sel;
-        return (
-          <button type="button" key={it.key} className={`md-node${on ? ' on' : ''}`} style={{ left: p.x, top: p.y }}
-            onMouseEnter={() => setSel(i)} onFocus={() => setSel(i)}
-            onClick={() => { if (!on) { setSel(i); return; } const h = it.href ?? it.children?.[0]?.href; if (h) go(h); }}>
-            <i />
-            <span><b>{it.label}</b><em>{it.num}{it.children ? ` · ${it.children.length}` : ''}</em></span>
-          </button>
-        );
-      })}
+      {/* 눈금 · 별자리 · 메뉴 — 파란 쪽(왼쪽)에서는 흰색, 흰 쪽(오른쪽)에서는 파란색으로 두 겹을 겹친다 */}
+      {fg(false)}
+      {fg(true)}
 
       {/* 왼쪽 제목 */}
       <div className="md-title" key={`t${sel}`}>

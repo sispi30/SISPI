@@ -4116,3 +4116,34 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-under{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;overflow:visible;fill:none}
 .md-under path{stroke:color-mix(in srgb,var(--is-ac) 70%,var(--is-fg));stroke-width:1.2}
 .md-under path.dsh{stroke-dasharray:3 7}
+
+/* ===== 중형 뷰 — 파랑 | 흰색 반반 우주 (경계가 마우스를 따라 흐름) ===== */
+.md-stage{--sx:50%;--hx:50%}
+.md-space{background:none}
+.md-space .sp-b,.md-space .sp-w{position:absolute;inset:0;overflow:hidden}
+.md-space .sp-b{clip-path:polygon(0 0,var(--hx) 0,var(--hx) 100%,0 100%);background:linear-gradient(180deg,color-mix(in srgb,var(--is-ac) 40%,#0a1240) 0,color-mix(in srgb,var(--is-ac) 22%,#0a1240) 55%,color-mix(in srgb,var(--is-ac) 45%,transparent) 100%)}
+.md-space .sp-w{clip-path:polygon(var(--hx) 0,100% 0,100% 100%,var(--hx) 100%);background:linear-gradient(180deg,#fff 0,color-mix(in srgb,#fff 80%,var(--is-ac)) 100%)}
+.md-space .sp-w i{position:absolute;border-radius:50%;filter:blur(36px)}
+.md-space .w1{left:40%;top:10%;width:40%;height:60%;background:color-mix(in srgb,var(--is-ac) 22%,#fff);opacity:.6;animation:mdNeb 80s ease-in-out infinite alternate}
+.md-space .w2{right:0;top:35%;width:45%;height:55%;background:color-mix(in srgb,var(--is-ac) 30%,#fff);opacity:.5;animation:mdNeb 100s ease-in-out infinite alternate-reverse}
+.md-edge{position:absolute;top:-4%;bottom:0;left:var(--hx);width:90px;transform:translateX(-50%) skewX(-5deg);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--is-ac) 55%,#fff) 35%,#fff 50%,color-mix(in srgb,var(--is-ac) 40%,#fff) 65%,transparent);filter:blur(10px);opacity:.9;pointer-events:none}
+/* 선·글씨: 흰 쪽 = 파랑, 파란 쪽 = 흰색 (두 겹을 경계로 잘라 겹친다) */
+.md-rings{--is-fg:var(--is-ac);stroke:color-mix(in srgb,var(--is-ac) 75%,transparent)}
+.md-rings circle.gd,.md-rings circle.dash{stroke:var(--is-ac)}
+.md-rings.w{--is-fg:#fff;stroke:rgba(255,255,255,.8);clip-path:polygon(0 0,var(--hx) 0,var(--hx) 100%,0 100%)}
+.md-rings.w circle.gd,.md-rings.w circle.dash{stroke:#fff}
+.md-fgw{position:absolute;inset:0;pointer-events:none;--is-fg:var(--is-ac);color:var(--is-ac);z-index:2}
+.md-fgw .md-node{pointer-events:auto}
+.md-fgw.w{--is-fg:#fff;--is-ac:#fff;color:#fff;clip-path:polygon(0 0,var(--sx) 0,var(--sx) 100%,0 100%);z-index:3}
+.md-fgw.w .md-node{pointer-events:none}
+.md-fgw:not(.w) .md-node.on b{color:var(--is-ac);text-shadow:0 0 14px color-mix(in srgb,var(--is-ac) 40%,transparent)}
+.md-fgw.w .md-node.on b{color:#fff;text-shadow:0 0 14px rgba(255,255,255,.7)}
+.md-fgw .md-ticks,.md-fgw .md-cons{position:absolute;left:0;top:0}
+.md-fgw:not(.w) .md-node:hover i,.md-fgw:not(.w) .md-node.on i{background:var(--is-ac)}
+.md-fgw.w .md-node i{background:#fff;box-shadow:0 0 8px #fff}
+.md-fgw.w .md-node.on i{box-shadow:0 0 0 5px rgba(255,255,255,.3),0 0 20px #fff}
+.md-ticks text{fill:currentColor}
+.md-ticks line{stroke:currentColor;opacity:.55}.md-ticks line.maj{opacity:1}
+.md-ticks .arc,.md-ticks .md-hz{stroke:currentColor;opacity:.8}
+.md-cons polyline{stroke:currentColor}.md-cons path{fill:currentColor}
+.md-node{color:inherit}
