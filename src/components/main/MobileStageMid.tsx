@@ -147,9 +147,9 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
           {diary.length > 0 && <button type="button" className={tab === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>MOOD DIARY</button>}
         </div>
         <ol className="ms-rows">
-          {(tab === 'recent' || diary.length === 0 ? recent.slice(0, 3).map((r, i) => (
+          {(tab === 'recent' || diary.length === 0 ? recent.slice(0, 2).map((r, i) => (
             <li key={r.key}><button type="button" onClick={() => go(r.href)}><em>{String(i + 1).padStart(2, '0')}</em><span>{r.title}</span><i>{r.where} · {r.date.slice(5, 10).replace('-', '.')}</i></button></li>
-          )) : diary.slice(0, 3).map(r => (
+          )) : diary.slice(0, 2).map(r => (
             <li key={r.key}><button type="button" onClick={() => go(r.href)}><em className="mood" style={{ background: `color-mix(in srgb, ${r.color} 22%, transparent)`, color: r.color }}>{r.icon}</em><span>{r.title}</span><i>{r.mood ? `${r.mood} · ` : ''}{r.date.slice(5, 10).replace('-', '.')}</i></button></li>
           )))}
           {(tab === 'recent' || diary.length === 0) && recent.length === 0 && <li className="ms-empty">새 글이 없습니다</li>}

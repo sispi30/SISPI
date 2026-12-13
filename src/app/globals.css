@@ -4228,3 +4228,11 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 
 /* 소형: 중앙 별 흰색 */
 .sm-core svg{fill:#fff;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--is-ac) 80%,transparent))}
+
+/* 중형: 목록은 지평선 아래에만 · 플레이어 더 아래 / 소형: 카드 키움 · 번호-별 간격 · 제목 가운데 한 줄 */
+.md-card{top:calc(80% + 14px);bottom:auto}
+.md-anchor{bottom:10px}
+.sm-card-it{width:98px;height:132px;justify-content:center;gap:7px;padding:8px 4px}
+.sm-card-it svg{width:28px;height:28px}
+.sm-card-it em{margin:0}
+.sm-card-it b{white-space:nowrap;text-align:center;width:100%;overflow:visible;letter-spacing:.04em;margin-top:2px}

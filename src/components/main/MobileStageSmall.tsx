@@ -108,7 +108,9 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
     return { dx: Math.cos(a) * dist, dy: Math.sin(a) * dist, r: (rnd(i, 4) - .5) * 720, s, d: rnd(i, 5) * .12, p: POLYS[i % 3], l: 40 + rnd(i, 6) * 55 };
   }), []);
 
-  const R = Math.max(90, Math.min(box.w * 0.42, box.h * 0.36)), cx = box.w / 2, cy = box.h / 2;
+  const avail = box.h - 118;   // 아래쪽은 뮤직 플레이어 · 하위 메뉴 자리
+  const R = Math.max(90, Math.min(box.w * 0.4, avail / 2 - 88)), cx = box.w / 2, cy = avail / 2;
+  const fitFs = (s: string) => { const u = Array.from(s).reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1.06 : .72), 0); return Math.max(8, Math.min(12.5, 80 / Math.max(u, 1))); };
   const slots = Math.max(N, 6);
   const place = (i: number) => {
     const d = mod(i - pos + N / 2, N) - N / 2;   // 가장 가까운 방향으로 접어 끝과 처음이 이어진다
@@ -128,7 +130,7 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
 
       <div className="sm-scene" ref={sceneRef}>
         {/* 둥근 원판(시계판) — 인트로의 원·별자리·행성에 눈금과 글자 고리를 더했다. 누르면 닫고 열린다 */}
-        <button type="button" className="sm-dial" onClick={() => toggle()} aria-label="메뉴 열고 닫기">
+        <button type="button" className="sm-dial" style={{ top: cy }} onClick={() => toggle()} aria-label="메뉴 열고 닫기">
           <svg className="sm-d-rings" viewBox="300 20 680 680" aria-hidden="true">
             {INTRO_RINGS.filter(c => c.cls !== 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className={c.cls} />)}
             <g className="sm-spin slow">{INTRO_RINGS.filter(c => c.cls === 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className="dash" />)}</g>
@@ -141,7 +143,7 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
           {img && <span className="sm-art" style={{ backgroundImage: `url("${img}")` }} />}
           <span className="sm-core"><svg viewBox="-100 -100 200 200"><g ref={starRef}><path fillRule="evenodd" transform="rotate(-32)" d={STAR_D} /></g></svg></span>
         </button>
-        {!open && <div className="sm-hint">TAP TO OPEN</div>}
+        {!open && <div className="sm-hint" style={{ top: cy + Math.min(box.w * .48, 200) }}>TAP TO OPEN</div>}
         {shards > 0 && (
           <div className="sm-shards" key={shards} aria-hidden="true">
             {shardList.map((s, i) => (
@@ -161,7 +163,7 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
                 style={{ transform: `translate(${p.x}px,${p.y}px) translate(-50%,-50%) rotate(${p.ang * .35}deg) scale(${(.8 + front * .45) * (.3 + .7 * k)})`, opacity: Math.min(1, k * 1.4) * (.55 + front * .45), zIndex: Math.round(10 - a * 2) }}
                 onClick={() => { if (drag.current?.moved || !open) return; if (!on) { tgt.current = Math.round(pos) + Math.round(p.d); return; } const h = it.href ?? it.children?.[0]?.href; if (h) go(h); }}>
                 <svg viewBox="-14 -14 28 28" aria-hidden="true"><path d={CROSS_D} /></svg>
-                <em>{it.num}</em><b>{it.label}</b>
+                <em>{it.num}</em><b style={{ fontSize: fitFs(it.label) }}>{it.label}</b>
               </button>
             );
           })}
