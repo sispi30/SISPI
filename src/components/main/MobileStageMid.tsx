@@ -172,7 +172,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       <div className="md-floor" aria-hidden="true" />
       {/* 지평선 아래 — 반원 라인 (영상 아래쪽의 호) */}
       <svg className="md-under" width={box.w} height={box.h} aria-hidden="true">
-        {[1.02, .8, .58, .34].map((k, i) => <path key={i} d={`M${cx - R * k} ${cy + 46 + i * 30 + R * k * .5}A${R * k} ${R * k * .5} 0 0 1 ${cx + R * k} ${cy + 46 + i * 30 + R * k * .5}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
+        {[1.02, .8, .58, .34].map((k, i) => <path key={i} d={`M${cx - R * k} ${cy + 118 + i * 30 + R * k * .5}A${R * k} ${R * k * .5} 0 0 1 ${cx + R * k} ${cy + 118 + i * 30 + R * k * .5}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
       </svg>
 
       {/* 반원 시계판 */}

@@ -4174,3 +4174,9 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-bgs .sp-b .n2{background:color-mix(in srgb,var(--is-ac) 70%,#fff);opacity:.25}
 .md-bgs .md-edge{height:200%}
 .md-core svg{fill:#fff;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--is-ac) 80%,transparent))}
+
+/* 중형: 파란 쪽 = 1E50CB 위주 · 지평선 아래 더 밝게 */
+.md-bgs .sp-b{background:linear-gradient(180deg,color-mix(in srgb,#1E50CB 85%,#000) 0,#1E50CB 45%,color-mix(in srgb,#1E50CB 80%,var(--is-ac)) 100%)}
+.md-bgs .sp-b .n1{background:color-mix(in srgb,#1E50CB 70%,#fff)}
+.md-bgs .sp-b .n2{background:color-mix(in srgb,#1E50CB 60%,#fff)}
+.md-floor{background:linear-gradient(180deg,rgba(255,255,255,.62) 0,rgba(255,255,255,.4) 35%,rgba(255,255,255,.22) 100%)}
