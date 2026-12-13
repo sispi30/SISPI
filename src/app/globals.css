@@ -4205,3 +4205,16 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-fgw.w .ms-tabs button.on{background:#fff;border-color:#fff;color:#1E50CB}
 .md-fgw.w .ms-rows li em:not(.mood){background:#fff;color:#1E50CB}
 .md-fgw:not(.w) .ms-tabs button.on{background:var(--is-ac);color:#fff}
+
+/* 중형: 호버 시 글씨 파랑 · 목록 위로/작게 · 로마 숫자 키움 */
+.md-fgw .ms-rows li button:hover,.md-fgw .ms-rows li button:hover span,.md-fgw.w .ms-rows li button:hover,.md-fgw.w .ms-rows li button:hover span{color:#1E50CB}
+.md-fgw.w .ms-rows li button:hover i{background:#1E50CB;color:#fff}
+.md-fgw.w .ms-rows li button:hover em:not(.mood){background:#1E50CB}
+.md-fgw .ms-rows li button:hover em:not(.mood)::before{color:#fff}
+.md-fgw.w .ms-rows li button:hover em:not(.mood)::before{color:#fff}
+.md-card{top:14px;right:1.2%;width:min(250px,24vw);padding:8px;gap:6px}
+.md-card .ms-rows{gap:5px}
+.md-card .ms-rows li button{padding:6px 8px;gap:8px}
+.md-card .ms-rows li span{font-size:12px}
+.md-card .ms-rows li i{max-width:90px}
+.md-ticks text{font-size:30px;font-weight:700;font-family:'Cormorant Garamond','Noto Serif KR',Georgia,serif}

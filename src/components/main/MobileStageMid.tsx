@@ -96,7 +96,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   const bgStars = Array.from({ length: 170 }, (_, i) => ({ x: rnd(i, 21), y: rnd(i, 22), z: .5 + rnd(i, 23) * 1.5, tw: i % 3 === 0, d: rnd(i, 24) * 4 }));
   const roman = ROMAN.map((s, i) => {
     const th = ((180 + (i + .5) * 15) * Math.PI) / 180;
-    return { s, x: cx + Math.cos(th) * (R + 22), y: cy + Math.sin(th) * (R + 22), a: (i + .5) * 15 - 90 };
+    return { s, x: cx + Math.cos(th) * (R + 30), y: cy + Math.sin(th) * (R + 30), a: (i + .5) * 15 - 90 };
   });
 
   const fg = (w: boolean) => (
