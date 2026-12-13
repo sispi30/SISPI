@@ -62,6 +62,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
     const deg = 180 + i * 3, th = (deg * Math.PI) / 180, maj = i % 5 === 0;
     return { x1: cx + Math.cos(th) * R, y1: cy + Math.sin(th) * R, x2: cx + Math.cos(th) * (R - (maj ? 14 : 7)), y2: cy + Math.sin(th) * (R - (maj ? 14 : 7)), maj };
   });
+  const stars = Array.from({ length: 110 }, (_, i) => ({ a: Math.PI + rnd(i, 11) * Math.PI, r: Math.sqrt(rnd(i, 12)), z: .5 + rnd(i, 13) * 1.5, tw: i % 3 === 0, d: rnd(i, 14) * 4 }));
   const roman = ROMAN.map((s, i) => {
     const th = ((180 + (i + .5) * 15) * Math.PI) / 180;
     return { s, x: cx + Math.cos(th) * (R + 22), y: cy + Math.sin(th) * (R + 22), a: (i + .5) * 15 - 90 };
@@ -84,9 +85,20 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       </div>
       <div className="md-smoke b" aria-hidden="true" />
       <div className="md-floor" aria-hidden="true" />
+      {/* 지평선 아래 — 반원 라인 (영상 아래쪽의 호) */}
+      <svg className="md-under" width={box.w} height={box.h} aria-hidden="true">
+        {[1.02, .8, .58, .34].map((k, i) => <path key={i} d={`M${cx - R * k} ${cy}A${R * k} ${R * k * .55} 0 0 0 ${cx + R * k} ${cy}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
+      </svg>
 
       {/* 반원 시계판 */}
       <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
+        {/* 우주 배경 — 푸른 성운 + 별밭 (반원 안쪽) */}
+        <div className="md-space" style={{ borderRadius: `${R * 1.06}px ${R * 1.06}px 0 0` }}>
+          <i className="n1" /><i className="n2" />
+          <svg viewBox={`0 0 ${R * 2.12} ${R * 1.06}`} width={R * 2.12} height={R * 1.06}>
+            {stars.map((s, i) => <circle key={i} cx={R * 1.06 + Math.cos(s.a) * s.r * R * 1.04} cy={R * 1.06 + Math.sin(s.a) * s.r * R * 1.04} r={s.z} className={s.tw ? 'tw' : ''} style={{ animationDelay: `${s.d}s` }} />)}
+          </svg>
+        </div>
         <svg className="md-rings" viewBox="300 20 680 680" style={{ height: R * 2.12 }}>
           {INTRO_RINGS.filter(c => c.cls !== 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className={c.cls} />)}
           <g className="md-spin">{INTRO_RINGS.filter(c => c.cls === 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className="dash" />)}</g>

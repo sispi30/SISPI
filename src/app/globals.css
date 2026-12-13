@@ -4101,3 +4101,18 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-sc:hover b{color:#fff;text-shadow:0 0 12px var(--is-ac);opacity:1}
 .md-sc:hover s{background:var(--is-ac);border-color:var(--is-ac);box-shadow:0 0 10px var(--is-ac)}
 .md-sub .md-arr{opacity:.6;font-size:22px;margin-top:-4px}.md-sub .md-arr:hover{background:none;color:#fff;opacity:1}
+
+/* 중형 뷰 — 우주 배경(반원 안쪽) · 지평선 아래 반원 라인 · 가운데 별 빛이 떠다니던 문제 수정 */
+.md-halo{animation:mdPulse 5s ease-in-out infinite}
+@keyframes mdPulse{50%{transform:translate(-50%,50%) scale(1.06)}}
+.md-space{position:absolute;inset:0;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--is-ac) 34%,#0a1240) 0,color-mix(in srgb,var(--is-ac) 18%,transparent) 55%,color-mix(in srgb,var(--is-ac) 30%,transparent) 100%)}
+.md-space i{position:absolute;border-radius:50%;filter:blur(40px);will-change:transform}
+.md-space .n1{left:6%;top:8%;width:46%;height:70%;background:color-mix(in srgb,var(--is-ac) 70%,#1a2a8a);opacity:.5;animation:mdNeb 70s ease-in-out infinite alternate}
+.md-space .n2{right:2%;top:20%;width:42%;height:60%;background:color-mix(in srgb,var(--is-fg) 85%,#fff);opacity:.45;animation:mdNeb 90s ease-in-out infinite alternate-reverse}
+@keyframes mdNeb{from{transform:translate3d(-8%,0,0) scale(1)}to{transform:translate3d(10%,-6%,0) scale(1.15)}}
+.md-space svg{position:absolute;left:0;top:0}
+.md-space circle{fill:#fff;filter:drop-shadow(0 0 2px color-mix(in srgb,var(--is-ac) 90%,transparent))}
+.md-space circle.tw{animation:smTw 3.6s ease-in-out infinite}
+.md-under{position:absolute;left:0;top:0;z-index:-1;pointer-events:none;overflow:visible;fill:none}
+.md-under path{stroke:color-mix(in srgb,var(--is-ac) 70%,var(--is-fg));stroke-width:1.2}
+.md-under path.dsh{stroke-dasharray:3 7}
