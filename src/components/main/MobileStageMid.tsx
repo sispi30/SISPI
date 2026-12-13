@@ -29,6 +29,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   const [sel, setSel] = useState(0);
   const [tab, setTab] = useState<'recent' | 'diary'>('recent');
   const [warp, setWarp] = useState(false);
+  const [ready, setReady] = useState(false);
   const [box, setBox] = useState({ w: 1000, h: 700 });
   const stageRef = useRef<HTMLElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -37,7 +38,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   useEffect(() => {
     const root = document.documentElement;
     const m = () => {
-      const s = stageRef.current?.getBoundingClientRect(); if (s) setBox({ w: s.width, h: s.height });
+      const s = stageRef.current?.getBoundingClientRect(); if (s) { setBox({ w: s.width, h: s.height }); setReady(true); }
       const a = anchorRef.current?.getBoundingClientRect();
       if (a) { root.style.setProperty('--ms-vb', `${a.bottom}px`); root.style.setProperty('--ms-vr', `${a.right}px`); }
     };
@@ -145,6 +146,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   return (
     <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}`} style={vars} aria-label="메뉴" onPointerMove={onMove}>
       <div className="md-dust" aria-hidden="true" />
+      <div className={ready ? 'md-in' : 'md-pre'} style={{ transformOrigin: `${cx}px ${cy - R * .05}px` }}>
       {/* 반반 우주 — 화면 전체. 경계는 중앙 원의 궤도를 따라 마우스 쪽으로 돈다 */}
       <div className="md-bgs" aria-hidden="true" style={{ height: cy }}>
         <div className="sp-w"><i className="w1" /><i className="w2" /></div>
@@ -170,6 +172,24 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       </div>
       <div className="md-smoke b" aria-hidden="true" />
       <div className="md-floor" aria-hidden="true" />
+      {/* 지평선 아래 — 반원 라인 (영상 아래쪽의 호) */}
+      <svg className="md-under" width={box.w} height={box.h} aria-hidden="true">
+        {[1.02, .8, .58, .34].map((k, i) => <path key={i} d={`M${cx - R * k} ${cy + 118 + i * 30 + R * k * .5}A${R * k} ${R * k * .5} 0 0 1 ${cx + R * k} ${cy + 118 + i * 30 + R * k * .5}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
+      </svg>
+
+      {/* 반원 시계판 */}
+      <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
+        {rings(false)}
+        {rings(true)}
+        <span className="md-halo" style={{ width: R * .62, height: R * .62 }} />
+        {img && <span className="md-art" style={{ width: R * .62, height: R * .62, backgroundImage: `url("${img}")` }} />}
+        <span className="md-core" style={{ width: R * .3, height: R * .3 }}><svg viewBox="-100 -100 200 200"><g ref={starRef}><path fillRule="evenodd" transform="rotate(-32)" d={STAR_D} /></g></svg></span>
+      </div>
+
+      {/* 눈금 · 별자리 · 메뉴 — 파란 쪽(왼쪽)에서는 흰색, 흰 쪽(오른쪽)에서는 파란색으로 두 겹을 겹친다 */}
+      {fg(false)}
+      {fg(true)}
+
       {/* 지평선 아래 — 반원 라인 (영상 아래쪽의 호) */}
       <svg className="md-under" width={box.w} height={box.h} aria-hidden="true">
         {[1.02, .8, .58, .34].map((k, i) => <path key={i} d={`M${cx - R * k} ${cy + 118 + i * 30 + R * k * .5}A${R * k} ${R * k * .5} 0 0 1 ${cx + R * k} ${cy + 118 + i * 30 + R * k * .5}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
@@ -227,6 +247,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
         <button type="button" className="md-arr" aria-label="다음" onClick={() => step(1)}>→</button>
       </div>
       <div className="md-foot">{(title || '').toUpperCase()}</div>
+      </div>
       <div className="md-anchor" ref={anchorRef} aria-hidden="true" />
     </section>
   );

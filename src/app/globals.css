@@ -4180,3 +4180,21 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-bgs .sp-b .n1{background:color-mix(in srgb,#1E50CB 70%,#fff)}
 .md-bgs .sp-b .n2{background:color-mix(in srgb,#1E50CB 60%,#fff)}
 .md-floor{background:linear-gradient(180deg,rgba(255,255,255,.62) 0,rgba(255,255,255,.4) 35%,rgba(255,255,255,.22) 100%)}
+
+/* 중형: 제목·목록도 파랑/흰색 두 겹 · 제목 위로 · 중앙 원에서 작게 시작해 커지며 등장 */
+.md-pre{position:absolute;inset:0;opacity:0}
+.md-in{position:absolute;inset:0;animation:mdIn 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes mdIn{from{opacity:0;transform:scale(.12)}60%{opacity:1}to{opacity:1;transform:none}}
+.md-half,.md-title,.md-sub{animation:none}
+.md-title{animation:mdFade .5s both}
+.md-sub{animation:mdFade .5s both}
+@keyframes mdFade{from{opacity:0}to{opacity:1}}
+.md-title{top:3%}
+.md-title h2{font-size:clamp(30px,4.4vw,56px)}
+.md-fgw .md-title,.md-fgw .md-card{position:absolute}
+.md-fgw:not(.w) .md-card{pointer-events:auto}
+.md-fgw:not(.w) .md-title h2{color:var(--is-ac);text-shadow:none}
+.md-fgw.w .md-title h2{color:#fff;text-shadow:0 0 22px rgba(255,255,255,.35)}
+.md-fgw.w .md-card{pointer-events:none}
+.md-fgw.w .ms-rows li em,.md-fgw.w .ms-tabs button.on{color:#1E50CB}
+.md-fgw.w .ms-rows li em.mood{color:inherit}
