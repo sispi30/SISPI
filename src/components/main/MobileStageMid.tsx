@@ -3,7 +3,7 @@
 // 점끼리 이어진 별자리 선, 지평선 가운데의 빛나는 별(인트로 별), 왼쪽의 큰 제목, 선택이 바뀔 때 지나가는 빛줄기, 아래쪽의 하위 메뉴.
 // 색은 인트로 화면에서 설정한 값(--is-*)을 그대로 쓴다. 메뉴 = 홈페이지에 등록된 메뉴.
 import React, { useEffect, useRef, useState } from 'react';
-import { INTRO_RINGS, introSparkle, INTRO_SPARKS } from '@/lib/introSky';
+import { INTRO_RINGS, INTRO_CONS, introSparkle, INTRO_SPARKS } from '@/lib/introSky';
 import type { SmItem } from '@/components/main/MobileStageSmall';
 
 interface RecentRow { key: string; title: string; where: string; date: string; href: string }
@@ -12,6 +12,15 @@ interface DiaryRow { key: string; title: string; date: string; href: string; moo
 const STAR_D = 'M0 -96Q1.6 -1.6 96 0Q1.6 1.6 0 96Q-1.6 1.6 -96 0Q-1.6 -1.6 0 -96ZM0 -30Q-3 -3 -30 0Q-3 3 0 30Q3 3 30 0Q3 -3 0 -30Z';
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
 const RADII = [.8, .52, .67, .9, .42, .74];
+
+function rnd(i: number, k: number) { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
+/** 메뉴마다 하나씩 — 별 6~8개를 가는 선으로 이은 작은 별자리(항목 번호로 모양이 정해진다) */
+function conOf(i: number) {
+  const n = 6 + (i % 3), pts: [number, number][] = [];
+  for (let k = 0; k < n; k++) pts.push([14 + rnd(i * 7 + k, 1) * 112 | 0, 8 + rnd(i * 7 + k, 2) * 74 | 0]);
+  pts.sort((a, b) => a[0] - b[0]);
+  return pts;
+}
 
 export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav, starRef }: {
   items: SmItem[]; recent: RecentRow[]; diary: DiaryRow[]; vars: React.CSSProperties; img: string | null | undefined;
@@ -69,6 +78,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
         <svg className="md-rings" viewBox="300 20 680 680" style={{ height: R * 2.12 }}>
           {INTRO_RINGS.filter(c => c.cls !== 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className={c.cls} />)}
           <g className="md-spin">{INTRO_RINGS.filter(c => c.cls === 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className="dash" />)}</g>
+          <g className="md-spin cons">{INTRO_CONS.map((d, k) => <polyline key={k} points={d} />)}</g>
           <g className="sparks">{INTRO_SPARKS.map(([x, y, r], i) => <path key={i} className="sp" d={introSparkle(x, y, r * 2)} />)}</g>
         </svg>
         <span className="md-halo" style={{ width: R * .62, height: R * .62 }} />
@@ -83,6 +93,19 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
         {roman.map(r => <text key={r.s} x={r.x} y={r.y} transform={`rotate(${r.a} ${r.x} ${r.y})`} textAnchor="middle" dominantBaseline="middle">{r.s}</text>)}
         <polyline className="md-cl" points={pts.map(p => `${p.x},${p.y}`).join(' ')} />
         <line className="md-hz" x1="0" x2={box.w} y1={cy} y2={cy} />
+      </svg>
+
+      {/* 메뉴마다 작은 별자리 — 점 뒤쪽에 옅게 떠 있다가 선택되면 선이 그려진다 */}
+      <svg className="md-cons" width={box.w} height={box.h} aria-hidden="true">
+        {items.map((_, i) => {
+          const c = conOf(i), p = pts[i], on = i === sel;
+          return (
+            <g key={i} className={on ? 'on' : ''} transform={`translate(${p.x - 70} ${p.y - 62})`}>
+              <polyline points={c.map(q => q.join(',')).join(' ')} />
+              {c.map((q, k) => <path key={k} d={introSparkle(q[0], q[1], k % 3 === 0 ? 5 : 2.6)} />)}
+            </g>
+          );
+        })}
       </svg>
 
       {items.map((it, i) => {

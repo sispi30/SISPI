@@ -4054,3 +4054,22 @@ body.ms-on .bgm2:has(.panel){touch-action:auto}
 .md-foot{position:absolute;left:0;right:0;bottom:12px;text-align:center;font:700 9px ui-monospace,Menlo,monospace;letter-spacing:.5em;opacity:.5}
 .md-anchor{position:absolute;right:24px;bottom:34px;width:1px;height:1px;pointer-events:none}
 .md-stage.warp>*{transition:transform .38s ease-in,opacity .38s;opacity:0}
+
+/* 중형 뷰 — 별자리 · 서체(영상처럼 가는 명조/세리프) */
+.md-stage{font-family:'Noto Serif KR','Nanum Myeongjo','Song Myung','Hahmlet','Cormorant Garamond',Georgia,'Times New Roman',serif}
+.md-cons{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:1;fill:none}
+.md-cons polyline{stroke:color-mix(in srgb,var(--is-fg) 40%,transparent);stroke-width:.9;stroke-dasharray:240;stroke-dashoffset:0;opacity:.45;transition:opacity .4s}
+.md-cons path{fill:var(--is-fg);stroke:none;opacity:.5;transition:opacity .4s}
+.md-cons g.on polyline{opacity:1;stroke:var(--is-fg);animation:mdDraw 1.1s ease-out both}
+.md-cons g.on path{opacity:1}
+@keyframes mdDraw{from{stroke-dashoffset:240}to{stroke-dashoffset:0}}
+.md-rings .cons polyline{stroke:color-mix(in srgb,var(--is-fg) 35%,transparent);stroke-width:1}
+.md-node b{font-weight:600;letter-spacing:.2em;font-size:16px}
+.md-node.on b{font-size:19px;font-weight:700}
+.md-node em{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;font-size:11px;letter-spacing:.14em;opacity:.65}
+.md-title h2{font-weight:200;letter-spacing:.22em;font-family:inherit}
+.md-t-top,.md-t-no{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;letter-spacing:.2em;font-size:12px;text-transform:none}
+.md-t-v{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600}
+.md-ticks text{font-family:'Cormorant Garamond',Georgia,serif;font-style:normal;font-size:16px}
+.md-sub button,.md-card .ms-tabs button,.md-card .ms-rows{font-family:inherit}
+.md-foot{font-family:'Cormorant Garamond',Georgia,serif;font-style:italic;letter-spacing:.4em}
