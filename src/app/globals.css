@@ -4266,3 +4266,8 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
 .md-sub{pointer-events:none}
 .md-sub button{pointer-events:auto}
 .md-foot{pointer-events:none}
+
+/* 소형: 선택 카드 흰색 살짝 투명 · 하위 메뉴(화살표 포함)가 카드 고리 위에 오도록 */
+.sm-card-it.on,.sm-card-it.on:hover{background:rgba(255,255,255,.8)}
+.sm-subs{z-index:6;pointer-events:none}
+.sm-subs button{pointer-events:auto}
