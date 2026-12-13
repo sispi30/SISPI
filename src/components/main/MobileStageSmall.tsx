@@ -43,6 +43,7 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
   useEffect(() => { const t = setTimeout(() => toggle(true), 1500); return () => clearTimeout(t); }, []);
   useEffect(() => { if (!shards) return; const t = setTimeout(() => setShards(0), 1400); return () => clearTimeout(t); }, [shards]);
 
+  useEffect(() => { document.body.classList.add('ms-small'); return () => document.body.classList.remove('ms-small'); }, []);
   // 휠(둥근 호) 크기 측정 + 뮤직 플레이어를 이 영역 오른쪽 아래에 둔다
   useEffect(() => {
     const root = document.documentElement;
@@ -108,7 +109,7 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
     return { dx: Math.cos(a) * dist, dy: Math.sin(a) * dist, r: (rnd(i, 4) - .5) * 720, s, d: rnd(i, 5) * .12, p: POLYS[i % 3], l: 40 + rnd(i, 6) * 55 };
   }), []);
 
-  const avail = box.h - 118;   // 아래쪽은 뮤직 플레이어 · 하위 메뉴 자리
+  const avail = box.h - 72;   // 아래쪽은 뮤직 플레이어 · 하위 메뉴 자리
   const R = Math.max(90, Math.min(box.w * 0.4, avail / 2 - 88)), cx = box.w / 2, cy = avail / 2;
   const fitFs = (s: string) => { const u = Array.from(s).reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1.06 : .72), 0); return Math.max(8, Math.min(12.5, 80 / Math.max(u, 1))); };
   const slots = Math.max(N, 6);
@@ -168,9 +169,19 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
             );
           })}
         </div>
-        {curItem?.children && open && (
+        {open && curItem && (
           <div className="sm-subs" key={curItem.key}>
-            {curItem.children.map(c => <button type="button" key={c.href} onClick={() => go(c.href)}>{c.label}</button>)}
+            <button type="button" className="md-arr" aria-label="이전" onClick={() => { tgt.current = Math.round(tgt.current) - 1; }}>←</button>
+            {(() => {
+              const list = curItem.children?.length ? curItem.children : curItem.href ? [{ label: 'OPEN', href: curItem.href }] : [];
+              const mid = (list.length - 1) / 2;
+              return list.map((c, k) => (
+                <button type="button" className="md-sc" key={c.href} style={{ transform: `translateY(${((k - mid) ** 2 * 4).toFixed(1)}px)` }} onClick={() => go(c.href)}>
+                  <b>{c.label}</b><em>{String(k + 1).padStart(2, '0')}</em><s />
+                </button>
+              ));
+            })()}
+            <button type="button" className="md-arr" aria-label="다음" onClick={() => { tgt.current = Math.round(tgt.current) + 1; }}>→</button>
           </div>
         )}
       </div>

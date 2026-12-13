@@ -30,6 +30,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   const [tab, setTab] = useState<'recent' | 'diary'>('recent');
   const [warp, setWarp] = useState(false);
   const [ready, setReady] = useState(false);
+  const [opening, setOpening] = useState(true);   // 인트로 화면처럼 중앙에서 원이 퍼지며 열린다
   const [box, setBox] = useState({ w: 1000, h: 700 });
   const stageRef = useRef<HTMLElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
@@ -168,9 +169,10 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   );
 
   return (
-    <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}`} style={vars} aria-label="메뉴" onPointerMove={onMove}>
+    <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}${opening ? ' opening' : ''}`} style={vars} aria-label="메뉴" onPointerMove={onMove}>
       <div className="md-dust" aria-hidden="true" />
-      <div className={ready ? 'md-in' : 'md-pre'} style={{ transformOrigin: `${cx}px ${cy - R * .05}px` }}>
+      <div className={!ready ? 'md-pre' : opening ? 'md-in' : 'md-live'} style={{ transformOrigin: `${cx}px ${cy}px`, ['--ox' as string]: `${cx}px`, ['--oy' as string]: `${cy}px` }}
+        onAnimationEnd={e => { if (e.target === e.currentTarget && e.animationName === 'isOpen') setOpening(false); }}>
       {/* 반반 우주 — 화면 전체. 경계는 중앙 원의 궤도를 따라 마우스 쪽으로 돈다 */}
       <div className="md-bgs" aria-hidden="true" style={{ height: cy }}>
         <div className="sp-w"><i className="w1" /><i className="w2" /></div>
