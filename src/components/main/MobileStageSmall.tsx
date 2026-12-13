@@ -109,7 +109,7 @@ export function SmallStage({ items, recent, diary, vars, img, title, subtitle, n
     return { dx: Math.cos(a) * dist, dy: Math.sin(a) * dist, r: (rnd(i, 4) - .5) * 720, s, d: rnd(i, 5) * .12, p: POLYS[i % 3], l: 40 + rnd(i, 6) * 55 };
   }), []);
 
-  const avail = box.h - 72;   // 아래쪽은 뮤직 플레이어 · 하위 메뉴 자리
+  const avail = box.h - 100;   // 아래쪽은 뮤직 플레이어 · 하위 메뉴 자리
   const R = Math.max(90, Math.min(box.w * 0.4, avail / 2 - 88)), cx = box.w / 2, cy = avail / 2;
   const fitFs = (s: string) => { const u = Array.from(s).reduce((a, c) => a + (c.charCodeAt(0) > 255 ? 1.06 : .72), 0); return Math.max(8, Math.min(12.5, 80 / Math.max(u, 1))); };
   const slots = Math.max(N, 6);

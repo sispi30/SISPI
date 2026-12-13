@@ -4255,3 +4255,14 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
   -webkit-mask-image:radial-gradient(circle farthest-corner at var(--ox,50%) var(--oy,50%),#000 calc(var(--r) - 4%),transparent var(--r));mask-image:radial-gradient(circle farthest-corner at var(--ox,50%) var(--oy,50%),#000 calc(var(--r) - 4%),transparent var(--r))}
 @keyframes mdZoom{from{transform:scale(.88)}to{transform:none}}
 .md-live{position:absolute;inset:0}
+
+/* 소형: 하위 메뉴가 목록과 겹치지 않게 · 선택 카드는 흰색 바탕 + 파란 글씨 / 중형: 하위 메뉴 줄이 목록 클릭을 막던 문제 */
+.sm-subs{bottom:16px}
+.sm-card{margin-top:14px}
+.sm-card-it.on,.sm-card-it.on:hover{background:#fff;border-color:var(--is-ac);box-shadow:0 0 22px color-mix(in srgb,var(--is-ac) 55%,transparent)}
+.sm-card-it.on b,.sm-card-it.on:hover b{color:#1E50CB;text-shadow:none}
+.sm-card-it.on em{color:#1E50CB;opacity:.8}
+.sm-card-it.on svg{fill:var(--is-ac)}
+.md-sub{pointer-events:none}
+.md-sub button{pointer-events:auto}
+.md-foot{pointer-events:none}
