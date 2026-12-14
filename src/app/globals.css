@@ -4316,3 +4316,8 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
 .md-bgs .sp-w .w1{background:radial-gradient(closest-side,color-mix(in srgb,var(--is-ac) 30%,#fff),transparent)}
 .md-bgs .sp-w .w2{background:radial-gradient(closest-side,color-mix(in srgb,var(--is-ac) 36%,#fff),transparent)}
 .md-bgs .sp-b circle{filter:none}
+
+/* 중형 — 화면 요소 누락 수정: 목록 카드는 겹(마스크/회전 레이어) 밖의 독립 요소로 · 레이어 수 줄임 */
+.md-cut-in{will-change:auto;backface-visibility:visible}
+.md-cut{backface-visibility:visible}
+.md-card{--is-fg:var(--is-ac);color:var(--is-ac);z-index:5;pointer-events:auto;-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--is-ac) 8%,transparent)}
