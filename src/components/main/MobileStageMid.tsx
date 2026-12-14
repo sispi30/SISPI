@@ -179,50 +179,43 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       <div className="md-dust" aria-hidden="true" />
       <div className={!ready ? 'md-pre' : opening ? 'md-in' : 'md-live'} style={{ transformOrigin: `${cx}px ${cy}px`, ['--ox' as string]: `${cx}px`, ['--oy' as string]: `${cy}px` }}
         onAnimationEnd={e => { if (e.target === e.currentTarget && e.animationName === 'isOpen') setOpening(false); }}>
-      {/* 반반 우주 — 화면 전체. 경계는 중앙 원의 궤도를 따라 마우스 쪽으로 돈다 */}
+      {/* 반반 우주 — 아래 깔리는 흰 쪽(고정). 파란 쪽은 아래의 회전 Cut 하나에 모두 담는다 */}
       <div className="md-bgs" aria-hidden="true" style={{ height: cy }}>
         <div className="sp-w"><i className="w1" /><i className="w2" /></div>
-        <Cut px={cx} py={cy} bw={box.w} bh={cy}>
-        <div className="sp-b">
-          <i className="n1" /><i className="n2" />
-          <svg width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`}>
-            {bgStars.map((s, i) => <circle key={i} cx={s.x * box.w} cy={s.y * box.h} r={s.z} className={s.tw ? 'tw' : ''} style={{ animationDelay: `${s.d}s` }} />)}
-          </svg>
-        </div>
-        </Cut>
-        <div className="md-edge" style={{ left: cx, top: cy }} />
       </div>
-      {/* 영상처럼 안개가 낀 배경 — 연기 무늬(한 번만 그림)가 아주 천천히 흐른다 */}
-      <div className="md-smoke" aria-hidden="true">
-        <svg width="100%" height="100%" preserveAspectRatio="none">
-          <filter id="mdSmk" x="0" y="0" width="100%" height="100%">
-            <feTurbulence type="fractalNoise" baseFrequency=".0045 .009" numOctaves="4" seed="7" result="n" />
-            <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -.95" result="a" />
-            <feFlood floodColor="currentColor" result="c" />
-            <feComposite in="c" in2="a" operator="in" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#mdSmk)" />
-        </svg>
-      </div>
-      <div className="md-smoke b" aria-hidden="true" />
       <div className="md-floor" aria-hidden="true" />
       {/* 지평선 아래 — 반원 라인 (영상 아래쪽의 호) */}
       <svg className="md-under" width={box.w} height={box.h} aria-hidden="true">
         {[1.02, .8, .58, .34].map((k, i) => <path key={i} d={`M${cx - R * k} ${cy + 118 + i * 30 + R * k * .5}A${R * k} ${R * k * .5} 0 0 1 ${cx + R * k} ${cy + 118 + i * 30 + R * k * .5}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
       </svg>
 
-      {/* 반원 시계판 */}
+      {/* 반원 시계판 (파랑 선 한 겹) */}
       <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
         {rings(false)}
-        <Cut px={R * 1.06} py={R * 1.06} bw={R * 2.12} bh={R * 2.12}>{rings(true)}</Cut>
+      </div>
+
+      {/* 눈금 · 별자리 · 메뉴 (파랑 한 겹) */}
+      {fg(false)}
+
+      {/* 파란 쪽 — 회전하는 반평면 하나(레이어 수를 줄여 모바일에서도 안정): 파란 배경 + 별 + 흰 선/글씨 */}
+      <Cut px={cx} py={cy} bw={box.w} bh={box.h} z={3}>
+        <div className="sp-b" style={{ height: cy }}>
+          <i className="n1" /><i className="n2" />
+          <svg width={box.w} height={cy} viewBox={`0 0 ${box.w} ${cy}`}>
+            {bgStars.map((s, i) => <circle key={i} cx={s.x * box.w} cy={s.y * cy} r={s.z} className={s.tw ? 'tw' : ''} style={{ animationDelay: `${s.d}s` }} />)}
+          </svg>
+        </div>
+        <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }}>{rings(true)}</div>
+        {fg(true)}
+      </Cut>
+      <div className="md-edge-w" aria-hidden="true" style={{ height: cy }}><div className="md-edge" style={{ left: cx, top: cy }} /></div>
+
+      {/* 가운데 별 (맨 위) */}
+      <div className="md-half md-half-top" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
         <span className="md-halo" style={{ width: R * .62, height: R * .62 }} />
         {img && <span className="md-art" style={{ width: R * .62, height: R * .62, backgroundImage: `url("${img}")` }} />}
         <span className="md-core" style={{ width: R * .3, height: R * .3 }}><svg viewBox="-100 -100 200 200"><g ref={starRef}><path fillRule="evenodd" transform="rotate(-32)" d={STAR_D} /></g></svg></span>
       </div>
-
-      {/* 눈금 · 별자리 · 메뉴 — 파란 쪽(왼쪽)에서는 흰색, 흰 쪽(오른쪽)에서는 파란색으로 두 겹을 겹친다 */}
-      {fg(false)}
-      <Cut px={cx} py={cy} bw={box.w} bh={box.h} z={3}>{fg(true)}</Cut>
       {/* 오른쪽 위 — 최신글 / 무드 일기 */}
       <div className="md-card">
         <div className="ms-tabs">

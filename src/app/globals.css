@@ -4321,3 +4321,16 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
 .md-cut-in{will-change:auto;backface-visibility:visible}
 .md-cut{backface-visibility:visible}
 .md-card{--is-fg:var(--is-ac);color:var(--is-ac);z-index:5;pointer-events:auto;-webkit-backdrop-filter:none;backdrop-filter:none;background:color-mix(in srgb,var(--is-ac) 8%,transparent)}
+
+/* 중형 — 회전 레이어를 하나로 줄임(모바일 안정화) */
+.md-half-top{z-index:4}
+.md-edge-w{position:absolute;left:0;right:0;top:0;overflow:hidden;pointer-events:none;z-index:3}
+.md-edge-w .md-edge{position:absolute;width:150px;height:320%;transform:translate(-50%,-50%);filter:none;will-change:transform;opacity:.7;
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--is-ac) 40%,#fff) 30%,#fff 50%,color-mix(in srgb,var(--is-ac) 30%,#fff) 70%,transparent)}
+.md-cut .sp-b{position:absolute;left:0;top:0;width:100%;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,#1E50CB 85%,#000) 0,#1E50CB 45%,color-mix(in srgb,#1E50CB 80%,var(--is-ac)) 100%)}
+.md-cut .sp-b i{position:absolute;border-radius:50%;filter:none}
+.md-cut .sp-b .n1{left:4%;top:8%;width:44%;height:70%;background:radial-gradient(closest-side,color-mix(in srgb,#1E50CB 55%,#fff),transparent);opacity:.5;animation:mdNeb 70s ease-in-out infinite alternate}
+.md-cut .sp-b .n2{right:8%;top:30%;width:40%;height:60%;background:radial-gradient(closest-side,color-mix(in srgb,#1E50CB 45%,#fff),transparent);opacity:.4;animation:mdNeb 90s ease-in-out infinite alternate-reverse}
+.md-cut .sp-b svg{position:absolute;left:0;top:0}
+.md-cut .sp-b circle{fill:#fff;filter:none}
+.md-cut .sp-b circle.tw{animation:smTw 3.6s ease-in-out infinite}
