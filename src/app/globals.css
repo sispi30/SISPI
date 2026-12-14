@@ -4334,3 +4334,38 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
 .md-cut .sp-b svg{position:absolute;left:0;top:0}
 .md-cut .sp-b circle{fill:#fff;filter:none}
 .md-cut .sp-b circle.tw{animation:smTw 3.6s ease-in-out infinite}
+
+/* ===== 중형 v3 — 한 장의 SVG 하늘(clipPath 두 개) · 큰 합성 레이어/마스크 없음 (모바일 안정화) ===== */
+.md-sky{position:absolute;left:0;top:0;pointer-events:none;overflow:hidden}
+.md-lines .md-ringsg circle{fill:none;stroke:currentColor;stroke-width:1.4;opacity:.75}
+.md-lines .md-ringsg circle.gd,.md-lines .md-ringsg circle.dash{stroke-dasharray:6 8;opacity:.85}
+.md-lines .md-ringsg circle.dot{stroke-dasharray:1 5}
+.md-lines .md-ringsg circle.tick{stroke-width:8;opacity:.3;stroke-dasharray:1 5}
+.md-lines .md-ringsg .cn polyline{fill:none;stroke:currentColor;stroke-width:1;opacity:.4}
+.md-lines .md-spk path,.md-lines .md-twk{fill:currentColor;stroke:none}
+.md-lines .md-twk{opacity:.25;animation:smTw 3.4s ease-in-out infinite}
+.md-lines .md-tk .arc{fill:none;stroke:currentColor;stroke-width:1.4;opacity:.8}
+.md-lines .md-tk line{stroke:currentColor;opacity:.55;stroke-width:1}
+.md-lines .md-tk line.maj{opacity:1;stroke-width:1.6}
+.md-lines .md-tk text{fill:currentColor;stroke:none;font:700 30px 'Cormorant Garamond','Noto Serif KR',Georgia,serif}
+.md-lines .md-tk .cl{fill:none;stroke:currentColor;stroke-width:1;stroke-dasharray:3 5;opacity:.35}
+.md-lines .md-tk .hz{stroke:currentColor;stroke-width:1.2;opacity:.8}
+.md-lines .md-cs polyline{fill:none;stroke:currentColor;stroke-width:.9;stroke-dasharray:240;opacity:.45}
+.md-lines .md-cs path{fill:currentColor;stroke:none;opacity:.5}
+.md-lines .md-cs g.on polyline{opacity:1;animation:mdDraw 1.1s ease-out both}
+.md-lines .md-cs g.on path{opacity:1}
+.md-bs circle{fill:#fff}
+.md-bs circle.tw{animation:smTw 3.6s ease-in-out infinite}
+.md-nodes{position:absolute;inset:0;pointer-events:none;z-index:2;color:var(--is-ac);--is-fg:var(--is-ac)}
+.md-nodes .md-node{pointer-events:auto}
+.md-nodes .tb{color:#fff;--is-fg:#fff}
+.md-nodes .md-node.on b{color:var(--is-ac);text-shadow:none}
+.md-nodes .md-node.tb.on b{color:#fff;text-shadow:0 0 14px rgba(255,255,255,.7)}
+.md-nodes .md-node.tb i,.md-nodes .md-node.tb:hover i{background:#fff;box-shadow:0 0 8px #fff}
+.md-nodes .md-node.tb.on i{background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.3),0 0 20px #fff}
+.md-nodes .md-node.tb.on em{color:#fff}
+.md-nodes .md-title{position:absolute;pointer-events:none}
+.md-nodes .md-title h2{color:var(--is-ac);text-shadow:none}
+.md-nodes .md-title.tb h2{color:#fff;text-shadow:0 0 22px rgba(255,255,255,.35)}
+.md-in{position:absolute;inset:0;transform-origin:50% 80%;animation:mdZoomFade 1s cubic-bezier(.2,.8,.2,1) both;-webkit-mask-image:none;mask-image:none}
+@keyframes mdZoomFade{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
