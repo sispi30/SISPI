@@ -16,6 +16,16 @@ const CROSS_D = 'M0-12Q.7-.7 12 0Q.7.7 0 12Q-.7.7-12 0Q-.7-.7 0-12Z';
 const XS: [number, number, number, number][] = [[92, 14, 30, 0], [3, 46, 22, .8], [97, 50, 18, 1.6], [48, 4, 14, .4], [27, 22, 16, 2.1], [73, 20, 20, 1.2], [12, 66, 26, 2.6], [88, 70, 16, .3]];
 const RADII = [.86, .56];   // 바깥 호 · 안쪽 호를 번갈아
 
+/** 회전하는 반평면 — 경계 오른쪽을 잘라 내고 안쪽 내용은 반대로 돌려 똑바로 세운다(마스크 없이 transform만 쓰므로 모바일에서도 깜빡이지 않는다) */
+function Cut({ px, py, bw, bh, z, children }: { px: number; py: number; bw: number; bh: number; z?: number; children: React.ReactNode }) {
+  const L = Math.hypot(bw, bh) * 1.05;
+  return (
+    <div className="md-cut" style={{ left: px - L, top: py - L, width: L, height: 2 * L, transformOrigin: `${L}px ${L}px`, zIndex: z }}>
+      <div className="md-cut-in" style={{ left: L - px, top: L - py, width: bw, height: bh, transformOrigin: `${px}px ${py}px` }}>{children}</div>
+    </div>
+  );
+}
+
 function rnd(i: number, k: number) { const x = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return x - Math.floor(x); }
 /** 메뉴마다 하나씩 — 별 6~8개를 가는 선으로 이은 작은 별자리(항목 번호로 모양이 정해진다) */
 function conOf(i: number) {
@@ -59,8 +69,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   geo.current = { cx: box.w / 2, cy: box.h * 0.8, R: Math.max(220, Math.min(box.w * 0.44, box.h * 0.66)) };
   useEffect(() => {
     let id = 0;
-    const W = 7;
-    const mask = (px: number, py: number, ang: number) => `conic-gradient(from ${ang - 180 - W}deg at ${px}px ${py}px, transparent 0deg, #000 ${2 * W}deg, #000 180deg, transparent ${180 + 2 * W}deg, transparent 360deg)`;
+    let cuts: HTMLElement[] = [], ins: HTMLElement[] = [], edge: HTMLElement | null = null, n = 0;
     const loop = (now: number) => {
       const g = geo.current, a = aim.current, s = stageRef.current;
       if (s) {
@@ -71,9 +80,12 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
           tg = dy > -4 ? (dx < 0 ? -80 : 80) : Math.max(-80, Math.min(80, (Math.atan2(dx, -dy) * 180) / Math.PI));
         }
         a.cur += (tg - a.cur) * 0.05;
-        s.style.setProperty('--mask', mask(g.cx, g.cy, a.cur));
-        s.style.setProperty('--maskh', mask(g.R * 1.06, g.R * 1.06, a.cur));
-        s.style.setProperty('--ea', `${a.cur}deg`);
+        if (!cuts.length || n++ % 90 === 0) {
+          cuts = Array.from(s.querySelectorAll<HTMLElement>('.md-cut')); ins = Array.from(s.querySelectorAll<HTMLElement>('.md-cut-in')); edge = s.querySelector<HTMLElement>('.md-edge');
+        }
+        for (const e of cuts) e.style.transform = `rotate(${a.cur}deg)`;
+        for (const e of ins) e.style.transform = `rotate(${-a.cur}deg)`;
+        if (edge) edge.style.transform = `translate(-50%,-50%) rotate(${a.cur}deg)`;
       }
       id = requestAnimationFrame(loop);
     };
@@ -186,12 +198,14 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       {/* 반반 우주 — 화면 전체. 경계는 중앙 원의 궤도를 따라 마우스 쪽으로 돈다 */}
       <div className="md-bgs" aria-hidden="true" style={{ height: cy }}>
         <div className="sp-w"><i className="w1" /><i className="w2" /></div>
+        <Cut px={cx} py={cy} bw={box.w} bh={cy}>
         <div className="sp-b">
           <i className="n1" /><i className="n2" />
           <svg width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`}>
             {bgStars.map((s, i) => <circle key={i} cx={s.x * box.w} cy={s.y * box.h} r={s.z} className={s.tw ? 'tw' : ''} style={{ animationDelay: `${s.d}s` }} />)}
           </svg>
         </div>
+        </Cut>
         <div className="md-edge" style={{ left: cx, top: cy }} />
       </div>
       {/* 영상처럼 안개가 낀 배경 — 연기 무늬(한 번만 그림)가 아주 천천히 흐른다 */}
@@ -216,7 +230,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
       {/* 반원 시계판 */}
       <div className="md-half" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
         {rings(false)}
-        {rings(true)}
+        <Cut px={R * 1.06} py={R * 1.06} bw={R * 2.12} bh={R * 2.12}>{rings(true)}</Cut>
         <span className="md-halo" style={{ width: R * .62, height: R * .62 }} />
         {img && <span className="md-art" style={{ width: R * .62, height: R * .62, backgroundImage: `url("${img}")` }} />}
         <span className="md-core" style={{ width: R * .3, height: R * .3 }}><svg viewBox="-100 -100 200 200"><g ref={starRef}><path fillRule="evenodd" transform="rotate(-32)" d={STAR_D} /></g></svg></span>
@@ -224,7 +238,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
 
       {/* 눈금 · 별자리 · 메뉴 — 파란 쪽(왼쪽)에서는 흰색, 흰 쪽(오른쪽)에서는 파란색으로 두 겹을 겹친다 */}
       {fg(false)}
-      {fg(true)}
+      <Cut px={cx} py={cy} bw={box.w} bh={box.h} z={3}>{fg(true)}</Cut>
 
       {/* 지평선 아래 — 선택한 메뉴의 하위 항목 + 이전/다음 */}
       <div className="md-sub" key={`s${sel}`}>

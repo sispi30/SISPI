@@ -4304,3 +4304,15 @@ body.ms-small .bgm2 .panel{transform-origin:top right;animation:smPanelDown .32s
 /* 중형: 목록·플레이어를 대형 뷰와 같은 하단 위치(왼쪽/오른쪽 20px, 아래 20px)에 */
 .md-card{top:auto;bottom:20px;left:20px}
 .md-anchor{bottom:0;right:8px}
+
+/* 중형 — 모바일 깜빡임 수정: 매 프레임 바뀌던 마스크/큰 blur를 없애고 transform만 사용 */
+.md-cut{position:absolute;overflow:hidden;pointer-events:none;will-change:transform;backface-visibility:hidden}
+.md-cut-in{position:absolute;will-change:transform;backface-visibility:hidden}
+.md-bgs .sp-b,.md-rings.w,.md-fgw.w{-webkit-mask-image:none;mask-image:none;clip-path:none}
+.md-bgs .md-edge{filter:none;will-change:transform;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--is-ac) 40%,#fff) 30%,#fff 50%,color-mix(in srgb,var(--is-ac) 30%,#fff) 70%,transparent);opacity:.7}
+.md-bgs .sp-b i,.md-bgs .sp-w i{filter:none;border-radius:50%}
+.md-bgs .sp-b .n1{background:radial-gradient(closest-side,color-mix(in srgb,#1E50CB 55%,#fff),transparent)}
+.md-bgs .sp-b .n2{background:radial-gradient(closest-side,color-mix(in srgb,#1E50CB 45%,#fff),transparent)}
+.md-bgs .sp-w .w1{background:radial-gradient(closest-side,color-mix(in srgb,var(--is-ac) 30%,#fff),transparent)}
+.md-bgs .sp-w .w2{background:radial-gradient(closest-side,color-mix(in srgb,var(--is-ac) 36%,#fff),transparent)}
+.md-bgs .sp-b circle{filter:none}
