@@ -37,9 +37,9 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   const [box, setBox] = useState({ w: 1000, h: 700 });
   const stageRef = useRef<HTMLElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
-  const polyB = useRef<SVGPolygonElement>(null);
-  const polyW = useRef<SVGPolygonElement>(null);
-  const edgeRef = useRef<SVGRectElement>(null);
+  const cvRef = useRef<HTMLCanvasElement>(null);
+  const [dpr, setDpr] = useState(1);
+  useEffect(() => { setDpr(Math.min(window.devicePixelRatio || 1, 2)); }, []);
   const N = items.length;
 
   useEffect(() => {
@@ -58,45 +58,107 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
 
   // 파랑/흰색 경계: 중앙 원을 지나는 선이 마우스 방향으로 돈다(가만히 있으면 천천히 저절로 흔들림).
   // 한 장의 SVG 안에서 clipPath 두 개(파란 쪽/흰 쪽)의 점만 바꾼다 → 큰 합성 레이어·마스크가 없어 모바일에서도 안정적.
-  const geo = useRef({ cx: 500, cy: 560, w: 1000, h: 700 });
+  type G = { w: number; h: number; cx: number; cy: number; R: number; k: number; sel: number; selT: number;
+    pts: { x: number; y: number }[]; ticks: { x1: number; y1: number; x2: number; y2: number; maj: boolean }[];
+    roman: { s: string; x: number; y: number; a: number }[]; bgs: { x: number; y: number; z: number; tw: boolean; d: number }[] };
+  const gx = useRef<G>({ w: 1000, h: 700, cx: 500, cy: 560, R: 400, k: 1, sel: 0, selT: 0, pts: [], ticks: [], roman: [], bgs: [] });
   const aim = useRef({ x: -1, y: -1, t: 0, cur: 0, px: 0, py: 0 });
-  geo.current = { cx: box.w / 2, cy: box.h * 0.8, w: box.w, h: box.h };
   useEffect(() => {
-    let id = 0, n = 0, last = 0;
-    let nodes: HTMLElement[] = [], pars: SVGGElement[] = [];
+    let id = 0, last = 0, colT = -9999, accent = '#2255ff', nodes: HTMLElement[] = [];
+    const rings = INTRO_RINGS;
+    const cons = INTRO_CONS.map(d => { const v = String(d).trim().split(/[\s,]+/).map(Number); const o: number[][] = []; for (let q = 0; q + 1 < v.length; q += 2) o.push([v[q], v[q + 1]]); return o; });
+    const spk = INTRO_SPARKS.map(([x, y, r]) => new Path2D(introSparkle(x, y, r * 2)));
+    const cross = new Path2D(CROSS_D);
+    let itemCons: { pl: number[][]; sp: Path2D[] }[] = [];
+    const tw = (tm: number, d: number, per: number) => .12 + .83 * (.5 - .5 * Math.cos(2 * Math.PI * ((tm / 1000 - d) / per)));
     const loop = (now: number) => {
       id = requestAnimationFrame(loop);
-      if (now - last < 30) return;   // 약 30fps로 충분
+      if (now - last < 32) return;   // 약 30fps
       last = now;
-      const g = geo.current, a = aim.current, s = stageRef.current;
-      if (!s) return;
+      const g = gx.current, a = aim.current, s = stageRef.current, cv = cvRef.current;
+      if (!s || !cv) return;
+      const ctx = cv.getContext('2d'); if (!ctx) return;
+      const { w, h, cx, cy, R, k } = g;
       const idle = now - a.t > 3500 || a.x < 0;
       let tg: number;
       if (idle) tg = Math.sin(now / 6000) * 55;
       else {
-        const dx = a.x - g.cx, dy = a.y - g.cy;
+        const dx = a.x - cx, dy = a.y - cy;
         tg = dy > -4 ? (dx < 0 ? -80 : 80) : Math.max(-80, Math.min(80, (Math.atan2(dx, -dy) * 180) / Math.PI));
       }
       a.cur += (tg - a.cur) * 0.08;
-      const r = (a.cur * Math.PI) / 180, sn = Math.sin(r), cs = Math.cos(r), Lg = Math.hypot(g.w, g.h) * 2;
-      const nx = -cs, ny = -sn;   // 진행 방향 (sn, -cs) 의 왼쪽 = 파란 쪽
-      const p0 = [g.cx + sn * Lg, g.cy - cs * Lg], p1 = [g.cx - sn * Lg, g.cy + cs * Lg];
-      const poly = (k: number) => `${p0[0]},${p0[1]} ${p1[0]},${p1[1]} ${p1[0] + nx * Lg * k},${p1[1] + ny * Lg * k} ${p0[0] + nx * Lg * k},${p0[1] + ny * Lg * k}`;
-      polyB.current?.setAttribute('points', poly(1));
-      polyW.current?.setAttribute('points', poly(-1));
-      edgeRef.current?.setAttribute('transform', `rotate(${a.cur} ${g.cx} ${g.cy})`);
-      // 반짝이 시차
-      const tx = idle ? 0 : (a.x / g.w * 2 - 1) * 14, ty = idle ? 0 : (a.y / g.h * 2 - 1) * 14;
+      const r = (a.cur * Math.PI) / 180, sn = Math.sin(r), cs = Math.cos(r), Lg = Math.hypot(w, h) * 2;
+      const nx = -cs, ny = -sn;   // 파란 쪽 방향
+      const p0 = [cx + sn * Lg, cy - cs * Lg], p1 = [cx - sn * Lg, cy + cs * Lg];
+      const tx = idle ? 0 : (a.x / w * 2 - 1) * 14, ty = idle ? 0 : (a.y / h * 2 - 1) * 14;
       a.px += (tx - a.px) * 0.15; a.py += (ty - a.py) * 0.15;
-      if (!pars.length || n++ % 60 === 0) pars = Array.from(s.querySelectorAll<SVGGElement>('.md-par'));
+      if (now - colT > 1500) { colT = now; const v = getComputedStyle(s).getPropertyValue('--is-ac').trim(); if (v) accent = v; }
+      if (itemCons.length !== g.pts.length) itemCons = g.pts.map((_, q) => { const pl = conOf(q); return { pl, sp: pl.map((c, m) => new Path2D(introSparkle(c[0], c[1], m % 3 === 0 ? 5 : 2.6))) }; });
+
+      const dp = cv.width / Math.max(w, 1);
+      ctx.setTransform(dp, 0, 0, dp, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      const lines = (color: string) => {
+        ctx.strokeStyle = color; ctx.fillStyle = color; ctx.setLineDash([]); ctx.lineDashOffset = 0; ctx.globalAlpha = 1;
+        ctx.save(); ctx.translate(cx - R * 1.06 - 300 * k, cy - R * 1.06 - 20 * k); ctx.scale(k, k);
+        for (const c of rings) {
+          const cls = String(c.cls || ''); ctx.save();
+          if (cls === 'dash') { ctx.translate(640, 360); ctx.rotate((now / 140000) * 2 * Math.PI); ctx.translate(-640, -360); ctx.setLineDash([6, 8]); ctx.globalAlpha = .85; ctx.lineWidth = 1.4; }
+          else if (cls === 'gd') { ctx.setLineDash([6, 8]); ctx.globalAlpha = .85; ctx.lineWidth = 1.4; }
+          else if (cls === 'dot') { ctx.setLineDash([1, 5]); ctx.globalAlpha = .75; ctx.lineWidth = 1.4; }
+          else if (cls === 'tick') { ctx.setLineDash([1, 5]); ctx.globalAlpha = .3; ctx.lineWidth = 8; }
+          else { ctx.globalAlpha = .75; ctx.lineWidth = 1.4; }
+          ctx.beginPath(); ctx.arc(640, 360, c.r, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+        }
+        ctx.save(); ctx.translate(640, 360); ctx.rotate((now / 240000) * 2 * Math.PI); ctx.translate(-640, -360); ctx.globalAlpha = .4; ctx.lineWidth = 1;
+        for (const pl of cons) { ctx.beginPath(); pl.forEach((q, m) => (m ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.stroke(); }
+        ctx.restore();
+        ctx.save(); ctx.translate(a.px / k, a.py / k); for (const sp of spk) ctx.fill(sp); ctx.restore();
+        ctx.restore();
+        for (const [x, y, sz, d] of XS) {
+          ctx.save(); ctx.globalAlpha = tw(now, d, 3.4); ctx.translate((x / 100) * w + a.px, (y / 100) * cy + a.py); ctx.scale(sz / 24, sz / 24); ctx.fill(cross); ctx.restore();
+        }
+        ctx.save(); ctx.globalAlpha = .8; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(cx, cy, R, Math.PI, Math.PI * 2); ctx.stroke(); ctx.restore();
+        for (const tk of g.ticks) { ctx.globalAlpha = tk.maj ? 1 : .55; ctx.lineWidth = tk.maj ? 1.6 : 1; ctx.beginPath(); ctx.moveTo(tk.x1, tk.y1); ctx.lineTo(tk.x2, tk.y2); ctx.stroke(); }
+        ctx.globalAlpha = 1; ctx.font = "700 30px 'Cormorant Garamond','Noto Serif KR',Georgia,serif"; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (const rm of g.roman) { ctx.save(); ctx.translate(rm.x, rm.y); ctx.rotate((rm.a * Math.PI) / 180); ctx.fillText(rm.s, 0, 0); ctx.restore(); }
+        ctx.save(); ctx.globalAlpha = .35; ctx.lineWidth = 1; ctx.setLineDash([3, 5]); ctx.beginPath(); g.pts.forEach((q, m) => (m ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y))); ctx.stroke(); ctx.restore();
+        ctx.save(); ctx.globalAlpha = .8; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke(); ctx.restore();
+        g.pts.forEach((q, m) => {
+          const ic = itemCons[m]; if (!ic) return;
+          const on = m === g.sel, prog = on ? Math.min(1, (now - g.selT) / 1100) : 1;
+          ctx.save(); ctx.translate(q.x - 70, q.y - 62); ctx.lineWidth = .9;
+          ctx.globalAlpha = on ? 1 : .45; ctx.setLineDash(on ? [240, 240] : []); ctx.lineDashOffset = on ? 240 * (1 - prog) : 0;
+          ctx.beginPath(); ic.pl.forEach((c, n2) => (n2 ? ctx.lineTo(c[0], c[1]) : ctx.moveTo(c[0], c[1]))); ctx.stroke();
+          ctx.setLineDash([]); ctx.globalAlpha = on ? 1 : .5; for (const sp of ic.sp) ctx.fill(sp);
+          ctx.restore();
+        });
+        ctx.globalAlpha = 1;
+      };
+      const side = (kk: number) => {
+        ctx.beginPath(); ctx.rect(0, 0, w, cy); ctx.clip();
+        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]);
+        ctx.lineTo(p1[0] + nx * Lg * kk, p1[1] + ny * Lg * kk); ctx.lineTo(p0[0] + nx * Lg * kk, p0[1] + ny * Lg * kk); ctx.closePath(); ctx.clip();
+      };
+      ctx.save(); side(1);
+      const gr = ctx.createLinearGradient(0, 0, 0, cy); gr.addColorStop(0, '#1E50CB'); gr.addColorStop(.55, '#1E50CB'); gr.addColorStop(1, '#2a62e0');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, w, cy);
+      ctx.fillStyle = '#fff';
+      for (const st of g.bgs) { ctx.globalAlpha = st.tw ? tw(now, st.d, 3.6) : .9; ctx.beginPath(); ctx.arc(st.x * w, st.y * cy, st.z, 0, Math.PI * 2); ctx.fill(); }
+      ctx.globalAlpha = 1; lines('#fff');
+      ctx.restore();
+      ctx.save(); side(-1); lines(accent); ctx.restore();
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, cy); ctx.clip(); ctx.translate(cx, cy); ctx.rotate(r);
+      const eg = ctx.createLinearGradient(-70, 0, 70, 0); eg.addColorStop(0, 'rgba(255,255,255,0)'); eg.addColorStop(.5, 'rgba(255,255,255,.75)'); eg.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = eg; ctx.fillRect(-70, -2400, 140, 4800); ctx.restore();
+
       nodes = Array.from(s.querySelectorAll<HTMLElement>('.md-node,.md-title'));
-      for (const e of pars) (e.style as CSSStyleDeclaration & { translate: string }).translate = `${a.px.toFixed(1)}px ${a.py.toFixed(1)}px`;
-      // 글씨(DOM)는 중심이 어느 쪽에 있는지에 따라 흰색/파란색 클래스만 바꾼다
       const sr = s.getBoundingClientRect();
       for (const e of nodes) {
         const b = e.getBoundingClientRect();
-        const vx = b.left + b.width / 2 - sr.left - g.cx, vy = b.top + b.height / 2 - sr.top - g.cy;
-        e.classList.toggle('tb', vx * nx + vy * ny > 0 && b.top - sr.top < g.cy);
+        const vx = b.left + b.width / 2 - sr.left - cx, vy = b.top + b.height / 2 - sr.top - cy;
+        e.classList.toggle('tb', vx * nx + vy * ny > 0 && b.top - sr.top < cy);
       }
     };
     id = requestAnimationFrame(loop);
@@ -124,45 +186,8 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
     const th = ((180 + (i + .5) * 15) * Math.PI) / 180;
     return { s, x: cx + Math.cos(th) * (R + 30), y: cy + Math.sin(th) * (R + 30), a: (i + .5) * 15 - 90 };
   });
-  const spin = (dur: number, rev?: boolean) => <animateTransform attributeName="transform" type="rotate" from={rev ? '360 640 360' : '0 640 360'} to={rev ? '0 640 360' : '360 640 360'} dur={`${dur}s`} repeatCount="indefinite" />;
-
-  /** 선·눈금·숫자·별자리 한 벌 (currentColor) — 파란 쪽에는 흰색, 흰 쪽에는 파란색으로 두 번 그린다 */
-  const lines = () => (
-    <>
-      <g className="md-ringsg" transform={`translate(${cx - R * 1.06 - 300 * k} ${cy - R * 1.06 - 20 * k}) scale(${k})`}>
-        {INTRO_RINGS.filter(c => c.cls !== 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className={c.cls} />)}
-        <g>{spin(140)}{INTRO_RINGS.filter(c => c.cls === 'dash').map(c => <circle key={c.r} cx="640" cy="360" r={c.r} className="dash" />)}</g>
-        <g className="cn">{spin(240)}{INTRO_CONS.map((d, i) => <polyline key={i} points={d} />)}</g>
-      </g>
-      <g className="md-par"><g transform={`translate(${cx - R * 1.06 - 300 * k} ${cy - R * 1.06 - 20 * k}) scale(${k})`} className="md-spk">
-        {INTRO_SPARKS.map(([x, y, r], i) => <path key={i} d={introSparkle(x, y, r * 2)} />)}
-      </g></g>
-      <g className="md-par">
-        {XS.map(([x, y, s, d], i) => (
-          <path key={i} className="md-twk" d={CROSS_D} transform={`translate(${(x / 100) * box.w} ${(y / 100) * cy}) scale(${s / 24})`} style={{ animationDelay: `${d}s` }} />
-        ))}
-      </g>
-      <g className="md-tk">
-        <path d={`M${cx - R} ${cy}A${R} ${R} 0 0 1 ${cx + R} ${cy}`} className="arc" />
-        {ticks.map((t, i) => <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2} className={t.maj ? 'maj' : ''} />)}
-        {roman.map(r => <text key={r.s} x={r.x} y={r.y} transform={`rotate(${r.a} ${r.x} ${r.y})`} textAnchor="middle" dominantBaseline="middle">{r.s}</text>)}
-        <polyline className="cl" points={pts.map(p => `${p.x},${p.y}`).join(' ')} />
-        <line className="hz" x1="0" x2={box.w} y1={cy} y2={cy} />
-      </g>
-      <g className="md-cs">
-        {items.map((_, i) => {
-          const c = conOf(i), p = pts[i], on = i === sel;
-          return (
-            <g key={i} className={on ? 'on' : ''} transform={`translate(${p.x - 70} ${p.y - 62})`}>
-              <polyline points={c.map(q => q.join(',')).join(' ')} />
-              {c.map((q, j) => <path key={j} d={introSparkle(q[0], q[1], j % 3 === 0 ? 5 : 2.6)} />)}
-            </g>
-          );
-        })}
-      </g>
-    </>
-  );
-
+  gx.current = { ...gx.current, w: box.w, h: box.h, cx, cy, R, k, sel, pts, ticks, roman, bgs: bgStars };
+  useEffect(() => { gx.current.selT = performance.now(); }, [sel]);
   return (
     <section ref={stageRef} className={`md-stage${warp ? ' warp' : ''}${opening ? ' opening' : ''}`} style={vars} aria-label="메뉴" onPointerMove={onMove}>
       <div className="md-dust" aria-hidden="true" />
@@ -175,29 +200,8 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
           {[1.02, .8, .58, .34].map((q, i) => <path key={i} d={`M${cx - R * q} ${cy + 118 + i * 30 + R * q * .5}A${R * q} ${R * q * .5} 0 0 1 ${cx + R * q} ${cy + 118 + i * 30 + R * q * .5}`} style={{ opacity: .75 - i * .15 }} className={i % 2 ? 'dsh' : ''} />)}
         </svg>
 
-        {/* 하늘 — 한 장의 SVG: 파란 쪽(파란 배경 + 별 + 흰 선) / 흰 쪽(파란 선), 경계에 빛줄기 */}
-        <svg className="md-sky" width={box.w} height={box.h} aria-hidden="true">
-          <defs>
-            <clipPath id="mdTop"><rect x="0" y="0" width={box.w} height={cy} /></clipPath>
-            <clipPath id="mdB"><polygon ref={polyB} points="" /></clipPath>
-            <clipPath id="mdW"><polygon ref={polyW} points="" /></clipPath>
-            <linearGradient id="mdBlue" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="#1E50CB" stopOpacity="1" /><stop offset=".55" stopColor="#1E50CB" /><stop offset="1" stopColor="#2a62e0" />
-            </linearGradient>
-            <linearGradient id="mdEdge" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".75" /><stop offset="1" stopColor="#fff" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <g clipPath="url(#mdTop)">
-            <g clipPath="url(#mdB)">
-              <rect x="0" y="0" width={box.w} height={cy} fill="url(#mdBlue)" />
-              <g className="md-bs">{bgStars.map((s, i) => <circle key={i} cx={s.x * box.w} cy={s.y * cy} r={s.z} className={s.tw ? 'tw' : ''} style={{ animationDelay: `${s.d}s` }} />)}</g>
-              <g className="md-lines" style={{ color: '#fff' }}>{lines()}</g>
-            </g>
-            <g clipPath="url(#mdW)"><g className="md-lines" style={{ color: 'var(--is-ac)' }}>{lines()}</g></g>
-            <rect ref={edgeRef} x={cx - 70} y={cy - 2400} width="140" height="4800" fill="url(#mdEdge)" />
-          </g>
-        </svg>
+        {/* 하늘 — 캔버스 한 장(파란 쪽/흰 쪽/선/별/빛줄기를 모두 여기에 그린다) */}
+        <canvas ref={cvRef} className="md-sky" width={Math.round(box.w * dpr)} height={Math.round(box.h * dpr)} style={{ width: box.w, height: box.h }} aria-hidden="true" />
 
         {/* 가운데 별 */}
         <div className="md-half md-half-top" style={{ left: cx - R * 1.06, top: cy - R * 1.06, width: R * 2.12, height: R * 1.06 }} aria-hidden="true">
