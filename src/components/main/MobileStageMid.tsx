@@ -38,6 +38,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   const stageRef = useRef<HTMLElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
   const cvRef = useRef<HTMLCanvasElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const [dpr, setDpr] = useState(1);
   useEffect(() => { setDpr(Math.min(window.devicePixelRatio || 1, 2)); }, []);
   const N = items.length;
@@ -166,6 +167,14 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
   }, []);
   const onMove = (e: React.PointerEvent) => { const r = stageRef.current?.getBoundingClientRect(); aim.current.x = e.clientX - (r?.left ?? 0); aim.current.y = e.clientY - (r?.top ?? 0); aim.current.t = performance.now(); };
 
+  // 최신글 카드: 지평선 아래 사각형 영역(높이 20%) 안에 들어오도록 화면 크기에 맞춰 축소
+  useEffect(() => {
+    const c = cardRef.current; if (!c) return;
+    const oh = c.offsetHeight || 1, ow = c.offsetWidth || 1;
+    const s = Math.max(.4, Math.min(1, (box.h * 0.2 - 28) / oh, (box.w * 0.4 - 24) / ow));
+    c.style.transform = s < 1 ? `scale(${s.toFixed(3)})` : '';
+  }, [box.w, box.h, tab, recent.length, diary.length, ready]);
+
   const go = (href: string) => { setWarp(true); setTimeout(() => nav(href), 380); };
   const cur = items[Math.min(sel, N - 1)];
   const step = (d: number) => setSel(s => (N ? (s + d + N) % N : 0));
@@ -231,7 +240,7 @@ export function MidStage({ items, recent, diary, vars, img, title, subtitle, nav
         </div>
 
       {/* 오른쪽 위 — 최신글 / 무드 일기 */}
-      <div className="md-card">
+      <div className="md-card" ref={cardRef}>
         <div className="ms-tabs">
           <button type="button" className={tab === 'recent' ? 'on' : ''} onClick={() => setTab('recent')}>RECENT ENTRIES</button>
           {diary.length > 0 && <button type="button" className={tab === 'diary' ? 'on' : ''} onClick={() => setTab('diary')}>MOOD DIARY</button>}
